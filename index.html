@@ -879,6 +879,33 @@
   .bt-add{display:grid;grid-template-columns:1fr 1fr;gap:6px;} .bt-add input,.bt-add select{min-width:0;}
   .bt-add button{background:var(--accent-deep);color:#fff;border:none;padding:8px;font-weight:600;}
   .bt-empty{font-size:12px;color:#8fa3bb;}
+  .bt-mode{font-style:normal;font-size:10.5px;font-weight:600;color:#5d7390;background:#eef3f8;border-radius:20px;padding:1px 7px;margin-left:4px;vertical-align:middle;}
+  .bt-r.mis{border-left-color:#f0a020;} .bt-r.mis .bt-chip{color:#b36b00;} .bt-r.done{border-left-color:#17aa85;} .bt-r.done .bt-chip{color:#0e8f6f;}
+  .bt-set select{flex:1;max-width:260px;}
+  .bt-rd{background:#fff;border:1px solid var(--line);border-left:4px solid #17aa85;border-radius:11px;padding:9px 11px;margin-top:9px;}
+  .bt-rd.red{border-left-color:#e0475b;} .bt-rd.mis{border-left-color:#f0a020;} .bt-rd.done{border-left-color:#9fb3c8;}
+  .bt-rh{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:5px;} .bt-rh b{font-size:13.5px;} .bt-rh small{font-size:11px;color:#8fa3bb;flex:1;}
+  .bt-rh span{font-size:11.5px;font-weight:600;}
+  .bt-rl{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-top:1px dashed #eef3f8;} .bt-rl b{font-family:"Bai Jamjuree",sans-serif;}
+  .bt-rl.tot{border-top:1px solid #d5e3f0;font-weight:600;} .bt-rl .neg{color:#c0392b;}
+  .bt-hint{font-size:11px;color:#b36b00;margin-top:4px;}
+  .bt-ra{text-align:right;margin-top:6px;} .bt-ra button{border:1px solid #d5e3f0;background:#fff;border-radius:8px;padding:4px 10px;font-family:inherit;font-size:11.5px;cursor:pointer;color:var(--accent-deep);}
+  .bt-addbtn{display:block;width:100%;border:1.5px dashed #9fc6e8;background:#f4f9fe;color:var(--accent-deep);border-radius:14px;padding:13px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin:4px 0 6px;}
+  .bt-addbtn.sm{padding:9px;font-size:12.5px;margin-top:8px;}
+  .bt-new{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:13px;margin:4px 0 8px;display:flex;flex-direction:column;gap:8px;}
+  .bt-new label,.bt-edit label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-soft);}
+  .bt-new select,.bt-new input,.bt-edit input{font-family:inherit;font-size:14px;padding:8px 9px;border:1px solid #d5e3f0;border-radius:9px;}
+  .bt-kind{display:flex;gap:14px;font-size:13px;} .bt-kind label{flex-direction:row;align-items:center;gap:5px;color:var(--ink);}
+  .bt-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .bt-2 button,.bt-new button{border:none;border-radius:10px;padding:10px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;background:var(--accent-deep);color:#fff;}
+  .bt-2 button.ghost{background:#fff;color:var(--ink-soft);border:1px solid #d5e3f0;} .bt-2 button.del{color:#c0392b;}
+  .bt-edit{display:flex;flex-direction:column;gap:8px;}
+  .bt-pick{background:#f4f9fe;border:1px solid #d5e3f0;border-radius:11px;padding:8px 9px;margin-top:8px;}
+  .bt-pi{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:7px;row-gap:2px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-bottom:5px;font-size:12px;cursor:pointer;}
+  .bt-pi small{grid-column:2/-1;color:#8fa3bb;font-size:10.5px;line-height:1.45;} .bt-pi .pi-t b{font-size:13px;} .bt-pi u{color:#b36b00;text-decoration:none;font-weight:600;} .bt-pi em{font-style:normal;font-weight:600;} .bt-pi i{color:#0e8f6f;font-style:normal;font-weight:600;}
+  .hist-badge.peak{background:#fff1d6;color:#9a5b00;}
+  .peak-ck{display:flex;gap:8px;align-items:flex-start;background:#fff8e8;border:1px solid #ffe0a3;border-radius:11px;padding:9px 11px;margin:4px 0 10px;font-size:12px;color:#7a5200;cursor:pointer;}
+  .peak-ck input{margin-top:2px;}
   .doc-tab{flex:1;background:#fff;border:1.5px solid #d5e3f0;border-radius:12px;padding:11px;font-family:inherit;font-size:13px;cursor:pointer;color:var(--ink-soft);}
   .doc-tab.on{background:var(--grad);color:#fff;border-color:transparent;font-weight:600;}
   .doc-row{border-bottom:1px solid var(--line);padding:10px 12px;}
@@ -1370,6 +1397,8 @@
       </div>
       <div class="rep-field"><label>เลขที่เอกสาร</label><input type="text" id="docNo" placeholder="IVCVTM-004" autocomplete="off"></div>
     </div>
+    <!-- ใบที่ออกใน Peak: บันทึกไว้ติดตามเท่านั้น ห้ามพิมพ์ซ้ำจากแอป (กันใบกำกับซ้ำ 2 ใบ) -->
+    <label class="peak-ck"><input type="checkbox" id="docPeak"> <span><b>ออกใน Peak แล้ว</b> — บันทึกไว้ติดตามเท่านั้น (พิมพ์จากแอปไม่ได้ · ใช้เลขที่/วันที่ตาม Peak)</span></label>
     <div class="rep-row">
       <div class="rep-field"><label>วันที่</label><input type="date" id="docDate" autocomplete="off"></div>
       <div class="rep-field" id="docCreditF"><label>เครดิต (วัน)</label><input type="number" id="docCredit" value="91" autocomplete="off"></div>
@@ -2501,7 +2530,7 @@ function mergeData(into,inc){
   // เอกสารห้าง: รวมตาม id (ใบเดียวกันยึดฉบับที่บันทึกล่าสุด)
   into.docs=into.docs||[];
   (inc.docs||[]).forEach(d=>{
-    const i=into.docs.findIndex(x=>x.id===d.id || (x.no===d.no && x.type===d.type));
+    const i=into.docs.findIndex(x=>x.id===d.id || (x.no===d.no && x.type===d.type && docCustKey(x)===docCustKey(d)));
     if(i<0) into.docs.push(d);
     else if((d.saved||0)>(into.docs[i].saved||0)) into.docs[i]=d;
   });
@@ -2555,6 +2584,11 @@ function mergeData(into,inc){
   if(typeof inc.hideCost==="boolean") into.hideCost=inc.hideCost;
   if(inc.gpPct!==undefined) into.gpPct=inc.gpPct;
   // ติดตามบิลห้าง: วันเริ่ม (ใหม่กว่าชนะ) · บิลนอกแอปรวมตาม id (แก้/ลบล่าสุดชนะ) · การจับคู่เอกสาร
+  if(inc.billtrack && inc.billtrack.list){
+    into.billtrack=into.billtrack||{booths:{},docBr:{}}; into.billtrack.list=into.billtrack.list||[];
+    inc.billtrack.list.forEach(r=>{ const i=into.billtrack.list.findIndex(x=>x.id===r.id);
+      if(i<0) into.billtrack.list.push(r); else if((r.t||0)>(into.billtrack.list[i].t||0)) into.billtrack.list[i]=r; });
+  }
   if(inc.billtrack){
     into.billtrack=into.billtrack||{booths:{},docBr:{}};
     into.billtrack.booths=into.billtrack.booths||{}; into.billtrack.docBr=into.billtrack.docBr||{};
@@ -2562,6 +2596,9 @@ function mergeData(into,inc){
     const ibs=inc.billtrack.booths||{};
     for(const br in ibs){ const cur=into.billtrack.booths[br]=into.billtrack.booths[br]||{start:"",ext:[]}, add=ibs[br]||{};
       if(add.start!==undefined && (add.st||0)>=(cur.st||0)){ cur.start=add.start; cur.st=add.st||0; }
+      if(add.mode!==undefined && (add.mt||0)>=(cur.mt||0)){ cur.mode=add.mode; cur.mt=add.mt||0; }
+      cur.closed=cur.closed||{}; const icl=add.closed||{};
+      for(const k in icl){ if(!cur.closed[k] || (icl[k].t||0)>(cur.closed[k].t||0)) cur.closed[k]=icl[k]; }
       cur.ext=cur.ext||[];
       (add.ext||[]).forEach(x=>{ const i=cur.ext.findIndex(y=>y.id===x.id);
         if(i<0) cur.ext.push(x); else if((x.t||0)>(cur.ext[i].t||0)) cur.ext[i]=x; }); }
@@ -5837,7 +5874,8 @@ function saveDocDraft(){
     credit:document.getElementById("docCredit").value, disc:document.getElementById("docDisc").value,
     cust:document.getElementById("docCust").value,
     ref:document.getElementById("docRef").value, reason:document.getElementById("docReason").value,
-    refDate:toAD(document.getElementById("docRefDate").value), refAmt:document.getElementById("docRefAmt").value};
+    refDate:toAD(document.getElementById("docRefDate").value), refAmt:document.getElementById("docRefAmt").value,
+    peak:document.getElementById("docPeak").checked};
   store.write(data);
 }
 function loadDocDraft(){
@@ -5847,6 +5885,7 @@ function loadDocDraft(){
   const set=(id,v)=>{ const el=document.getElementById(id); if(el&&v!==undefined) el.value=v; };
   set("docNo",d.no); set("docDate",d.date); set("docCredit",d.credit); set("docDisc",d.disc);
   set("docRef",d.ref); set("docReason",d.reason); set("docRefDate",d.refDate||""); set("docRefAmt",d.refAmt||"");
+  document.getElementById("docPeak").checked=!!d.peak;
   if(d.cust) set("docCust",d.cust);
 }
 function setDocMode(m){
@@ -5894,112 +5933,161 @@ function btDocBooth(d){ const o=data.billtrack.docBr[d.id]; if(o!==undefined) re
 function btCfg(br){ return data.billtrack.booths[br]=data.billtrack.booths[br]||{start:"",ext:[]}; }
 // ยอดเอกสารที่ "ราคารวม VAT ก่อนหักส่วนลด" (ฐานเดียวกับยอดขาย)
 function docGross(d){ return (d.rows||[]).reduce((s,r)=>s+(d.type==="cn"?Math.max(num(r.qty)-num(r.sold),0):num(r.qty))*num(r.price),0); }
-function btBills(br){
-  const c=btCfg(br), st=c.start||"0000", L=[];
-  data.docs.forEach(d=>{ if(btDocBooth(d)!==br || (d.date||"")<st) return;
-    L.push({id:d.id,no:d.no,date:d.date,type:d.type,amt:docGross(d),src:"app",guess:data.billtrack.docBr[d.id]===undefined && !(d.custInfo&&d.custInfo.booth)}); });
-  (c.ext||[]).forEach(x=>{ if(x.del || (x.date||"")<st) return; L.push({id:x.id,no:x.no,date:x.date,type:x.type,amt:num(x.amt),src:"ext"}); });
-  return L.sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-}
-function btSales(br){
-  const st=btCfg(br).start||"0000", days=data.branches[br]||{}, M={}; let tot=0, last="";
+/* ===== ติดตามบิล แบบ "เพิ่มบูท" =====
+   บัญชีกด + เพิ่มบูท (ระยะยาว / อีเวนต์) แล้วเลือกบิลจากประวัติเอกสารในแอปใส่บูทนั้นเอง
+   data.billtrack.list = [{id, br(สาขาในแอป ใช้ดึงยอดขาย), name, kind:"long"|"event", start, end, bills:[docId], closed, cd, t, del}]
+   เปิดบิล = ใบกำกับ − ใบลดหนี้ ที่เลือกไว้ (ราคารวม VAT ก่อนหัก GP) · ขาย = ยอดขายของสาขานั้นในช่วงวันที่ของบูท */
+data.billtrack.list=data.billtrack.list||[];
+let btAdding=false, btPick="";   // กำลังกรอกบูทใหม่ / กำลังเลือกบิลให้บูทไหน
+const btAll=()=>data.billtrack.list.filter(r=>!r.del);
+const BT_BRANCHES=()=>CHANNELS.booth.groups.flatMap(g=>g.items);
+function btRecName(r){ return r.name || r.br; }
+function btSales(br,lo,hi){
+  const days=data.branches[br]||{}, M={}; let tot=0, last="";
   Object.keys(days).forEach(dt=>{
-    if(!isDateKey(dt) || dt<st || dt>"2100") return;      // ข้ามวันที่ผิดรูปแบบ (เช่น ปี พ.ศ.)
+    if(!isDateKey(dt) || dt<lo || dt>hi || dt>"2100") return;      // ข้ามวันที่ผิดรูปแบบ (เช่น ปี พ.ศ.)
     let a=0; Object.keys(days[dt]).forEach(v=>{ const q=num(days[dt][v]); if(q>0&&VAR[v]) a+=q*priceOfVar(v,br,dt); });
     if(a>0){ tot+=a; M[dt.slice(0,7)]=(M[dt.slice(0,7)]||0)+a; if(dt>last) last=dt; }
   });
   return {tot,M,last};
 }
-function btCalc(br){
-  const B=btBills(br), S=btSales(br);
-  const billed=B.reduce((s,b)=>s+(b.type==="cn"?-b.amt:b.amt),0), rem=billed-S.tot;
-  const set=!!btCfg(br).start;
-  const hasIv=B.some(b=>b.type==="iv");
-  // สถานะ: ยังไม่ตั้งวันเริ่ม / ยังไม่มีบิล / มีแต่ใบลดหนี้ (ขาดใบกำกับต้นทาง) / เกินบิล / ใกล้เต็ม / พอ
-  const st=!set?"none":(!B.length?"nobill":(!hasIv?"warn":(rem<-0.5?"red":(rem<billed*0.10?"yel":"grn"))));
-  return {B,S,billed,rem,st,set};
+// บิลนี้ถูกใส่ในบูทไหนแล้ว (1 บิล อยู่ได้บูทเดียว)
+function btOwner(docId){ return btAll().find(r=>(r.bills||[]).includes(docId)); }
+function btCalcRec(r){
+  const B=(r.bills||[]).map(id=>data.docs.find(d=>d.id===id)).filter(Boolean)
+    .map(d=>({id:d.id,no:d.no,date:d.date,type:d.type,amt:docGross(d),ref:d.ref||"",peak:!!d.peak}))
+    .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const hi=r.end || (r.closed&&r.cd) || "2100-12-31";
+  const S=btSales(r.br, r.start||"0000", hi);
+  const sent=B.filter(b=>b.type==="iv").reduce((s,b)=>s+b.amt,0), ret=B.filter(b=>b.type==="cn").reduce((s,b)=>s+b.amt,0);
+  const billed=sent-ret, rem=billed-S.tot;
+  const st=!B.length?"nobill":(r.closed?(Math.abs(rem)<1?"done":"mis"):(!sent?"warn":(rem<-0.5?"red":(rem<billed*0.10?"yel":"grn"))));
+  // บูทอื่นของสาขาเดียวกันที่ช่วงวันที่ทับกัน -> ยอดขายจะถูกนับซ้ำ
+  const ov=btAll().filter(x=>x.id!==r.id && x.br===r.br && (x.start||"0000")<=hi && (r.start||"0000")<=(x.end||(x.closed&&x.cd)||"2100-12-31"));
+  return {B,S,sent,ret,billed,rem,st,hi,ov};
 }
+const BT_CHIP=(C)=>({red:'🔴 ขายเกินบิล ฿'+fmt(-C.rem),yel:'🟡 ใกล้เต็ม',grn:'🟢 พอ',nobill:'⚪ ยังไม่ได้เลือกบิล',
+  warn:'⚠️ มีแต่ใบลดหนี้',mis:'⚠️ ปิดแล้ว ยอดไม่ตรง',done:'✅ ปิดบูท ตรง'}[C.st]);
+// สรุปไว้ใช้ที่หน้างานบัญชี/ป้ายหน้าแรก
+function btSummary(){ const red=[], chk=[]; let need=0;
+  btAll().filter(r=>!r.closed).forEach(r=>{ const C=btCalcRec(r); if(C.st==="red"){ red.push(btRecName(r)); need+=-C.rem; } if(C.st==="nobill"||C.st==="warn") chk.push(btRecName(r)); });
+  btAll().filter(r=>r.closed).forEach(r=>{ if(btCalcRec(r).st==="mis") chk.push(btRecName(r)); });
+  return {red,need,chk}; }
+function btSave(r){ r.t=Date.now(); store.write(data); renderTrack(); }
 function renderTrack(){
-  const box=document.getElementById("docTrack");
-  const rows=[]; BT_GROUPS().forEach(g=>g.items.forEach(br=>rows.push([g.group,br,btCalc(br)])));
-  const red=rows.filter(r=>r[2].st==="red"), need=red.reduce((s,r)=>s-r[2].rem,0);
-  const unset=rows.filter(r=>!r[2].set).length;
-  const chk=rows.filter(r=>r[2].st==="nobill"||r[2].st==="warn");
-  const okN=rows.filter(r=>r[2].st==="grn"||r[2].st==="yel").length;
-  let h='<div class="bt-top '+(red.length?'bad':(chk.length?'mid':'ok'))+'">'+
-    (red.length?'<b>🔴 ต้องเปิดบิลเพิ่ม '+red.length+' บูท · รวม ฿'+fmt(need)+'</b><small>'+red.map(r=>r[1]).join(" · ")+'</small>'
-               :'<b>'+(chk.length?'ยังไม่พบบูทที่ขายเกินบิล (จาก '+okN+' บูทที่ตรวจได้)':'🟢 ยังไม่มีบูทที่ขายเกินบิล')+'</b><small>เทียบยอดขายที่ลงในแอปแล้ว</small>')+
-    (chk.length?'<i>⚠️ ตรวจไม่ได้ '+chk.length+' บูท (ยังไม่มีบิล / ขาดใบกำกับต้นทาง): '+chk.map(r=>r[1]).join(" · ")+'</i>':'')+
-    (unset?'<i>ยังไม่ได้ตั้งวันที่เริ่มติดตาม '+unset+' บูท</i>':'')+'</div>'+
-    '<div class="bt-note">เทียบที่ราคารวม VAT ก่อนหัก GP · นับสะสมตั้งแต่วันที่เริ่มติดตาม · ยอดขายต้องลงครบ ตัวเลขถึงจะตรงกับห้าง</div>';
-  BT_GROUPS().forEach(g=>{
-    h+='<div class="bt-g">'+g.group+'</div>';
-    g.items.forEach(br=>{
-      const C=btCalc(br), open=(btOpen===br), ok=(C.st==="red"||C.st==="yel"||C.st==="grn");
-      const pct=(ok&&C.billed>0)?Math.min(C.S.tot/C.billed*100,100):0;
-      const money=v=>(v<0?'−':'')+'฿'+fmt(Math.abs(v));
-      const chip={red:'🔴 เกินบิล ฿'+fmt(-C.rem),yel:'🟡 ใกล้เต็ม',grn:'🟢 พอ',none:'⚪ ยังไม่ตั้งวันเริ่ม',
-                  nobill:'⚪ ยังไม่มีบิลในระบบ',warn:'⚠️ ขาดใบกำกับต้นทาง'}[C.st];
-      h+='<div class="bt-r '+C.st+(open?' open':'')+'"><button type="button" class="bt-h" data-bt="'+br+'">'+
-        '<div class="bt-n"><b>'+br+'</b><small>'+(C.S.last?'ลงยอดล่าสุด '+thDateFull(C.S.last):'ยังไม่มียอดขาย')+'</small></div>'+
-        '<div class="bt-chip">'+chip+'</div></button>'+
-        '<div class="bt-nums"><span>เปิดบิล<b>'+money(C.billed)+'</b></span><span>ขายแล้ว<b>'+money(C.S.tot)+'</b></span>'+
-          '<span>คงเหลือ<b class="'+(ok&&C.rem<0?'neg':'')+'">'+(ok?money(C.rem):'–')+'</b></span></div>'+
-        '<div class="bt-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
-        (open?btDetail(br,C):'')+'</div>';
-    });
-  });
+  const box=document.getElementById("docTrack"), Sm=btSummary(), money=v=>(v<0?'−':'')+'฿'+fmt(Math.abs(v));
+  const act=btAll().filter(r=>!r.closed).sort((a,b)=>(b.start||"").localeCompare(a.start||""));
+  const done=btAll().filter(r=>r.closed).sort((a,b)=>(b.start||"").localeCompare(a.start||""));
+  let h='<div class="bt-top '+(Sm.red.length?'bad':(Sm.chk.length?'mid':'ok'))+'">'+
+    (Sm.red.length?'<b>🔴 ต้องเปิดบิลเพิ่ม '+Sm.red.length+' บูท · รวม ฿'+fmt(Sm.need)+'</b><small>'+Sm.red.join(" · ")+'</small>'
+                  :'<b>'+(act.length?'🟢 ไม่มีบูทที่ขายเกินบิล':'ยังไม่มีบูทที่ติดตาม')+'</b><small>'+(act.length?'บูทที่เปิดอยู่ '+act.length+' บูท':'กด "+ เพิ่มบูท" แล้วเลือกบิลจากประวัติ')+'</small>')+
+    (Sm.chk.length?'<i>⚠️ ต้องตรวจ: '+Sm.chk.join(" · ")+'</i>':'')+'</div>'+
+    '<div class="bt-note">เปิดบิล = ใบกำกับ − ใบลดหนี้ ที่เลือกใส่บูท (ราคารวม VAT ก่อนหัก GP) · ขาย = ยอดขายรายวันของสาขานั้นในช่วงวันที่ของบูท</div>';
+  // ฟอร์มเพิ่มบูท
+  h+= btAdding
+    ? '<div class="bt-new"><b>+ เพิ่มบูท</b>'+
+        '<label>สาขาในแอป (ใช้ดึงยอดขาย)<select id="bnBr">'+CHANNELS.booth.groups.map(g=>'<optgroup label="'+g.group+'">'+g.items.map(x=>'<option>'+x+'</option>').join("")+'</optgroup>').join("")+'</select></label>'+
+        '<label>ชื่อเรียก (ไม่ใส่ก็ได้)<input id="bnName" placeholder="เช่น Paragon งาน Men\'s Week"></label>'+
+        '<div class="bt-kind"><label><input type="radio" name="bnKind" value="long" checked> 🏬 ระยะยาว</label><label><input type="radio" name="bnKind" value="event"> 🎪 อีเวนต์ (มีวันจบ)</label></div>'+
+        '<div class="bt-2"><label>วันเริ่ม<input type="date" id="bnStart"></label><label>วันจบ (อีเวนต์)<input type="date" id="bnEnd"></label></div>'+
+        '<div class="bt-2"><button id="bnCancel" class="ghost">ยกเลิก</button><button id="bnSave">บันทึกบูท</button></div></div>'
+    : '<button class="bt-addbtn" id="bnOpen">+ เพิ่มบูท</button>';
+  const card=r=>{
+    const C=btCalcRec(r), open=(btOpen===r.id), ok=["red","yel","grn","done","mis"].includes(C.st);
+    const pct=(ok&&C.billed>0)?Math.min(C.S.tot/C.billed*100,100):0;
+    return '<div class="bt-r '+C.st+(open?' open':'')+'"><button type="button" class="bt-h" data-bt="'+r.id+'">'+
+      '<div class="bt-n"><b>'+btRecName(r)+' <em class="bt-mode">'+(r.kind==="event"?'🎪 อีเวนต์':'🏬 ระยะยาว')+'</em></b>'+
+        '<small>'+(r.name?r.br+' · ':'')+thDateFull(r.start)+' – '+(r.end?thDateFull(r.end):(r.closed?thDateFull(r.cd):'ปัจจุบัน'))+(C.S.last?' · ลงยอดล่าสุด '+thDateFull(C.S.last):'')+'</small></div>'+
+      '<div class="bt-chip">'+BT_CHIP(C)+'</div></button>'+
+      '<div class="bt-nums"><span>เปิดบิล<b>'+money(C.billed)+'</b></span><span>ขายแล้ว<b>'+money(C.S.tot)+'</b></span>'+
+        '<span>'+(r.closed?'ส่วนต่าง':'คงเหลือ')+'<b class="'+(ok&&C.rem<-0.5?'neg':'')+'">'+(ok?money(C.rem):'–')+'</b></span></div>'+
+      '<div class="bt-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+(open?btDetail(r,C):'')+'</div>';
+  };
+  if(act.length) h+='<div class="bt-g">กำลังเปิด</div>'+act.map(card).join("");
+  if(done.length) h+='<div class="bt-g">ปิดแล้ว</div>'+done.map(card).join("");
   box.innerHTML=h;
-  box.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{ btOpen=(btOpen===b.dataset.bt)?"":b.dataset.bt; renderTrack(); });
+  box.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{ btOpen=(btOpen===b.dataset.bt)?"":b.dataset.bt; btPick=""; renderTrack(); });
   btBind(box);
 }
-function btDetail(br,C){
-  const c=btCfg(br), TH=["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
-  const bm={}; C.B.forEach(b=>{ const ym=(b.date||"").slice(0,7); bm[ym]=(bm[ym]||0)+(b.type==="cn"?-b.amt:b.amt); });
-  const yms=[...new Set(Object.keys(bm).concat(Object.keys(C.S.M)))].filter(Boolean).sort();
-  let cum=0;
-  let h='<div class="bt-d">'+
-    (C.st==="warn"?'<div class="bt-warn">มีแต่ใบลดหนี้ ไม่มีใบกำกับต้นทาง — เพิ่มใบกำกับเดิมเป็น "บิลนอกแอป" ด้านล่าง ยอดถึงจะถูก</div>':'')+
-    (C.st==="nobill"?'<div class="bt-warn">ยังไม่มีบิลของบูทนี้ในระบบ — ถ้าเปิดบิลใน Peak ให้เพิ่มเป็น "บิลนอกแอป" ด้านล่าง</div>':'')+
-    '<div class="bt-set"><label>วันที่เริ่มติดตาม<input type="date" data-bts="'+br+'" value="'+(c.start||"")+'"></label>'+
-      '<small>ยอดขายและบิลก่อนวันนี้ไม่นับ · ปกติใช้วันที่ของใบกำกับใบแรกที่ยังมีสินค้าอยู่ในบูท</small></div>';
-  if(yms.length){
-    h+='<div class="bt-mt"><div class="bt-mr hd"><span>เดือน</span><span>เปิดบิล</span><span>ขาย</span><span>คงเหลือสะสม</span></div>';
-    yms.forEach(ym=>{ cum+=(bm[ym]||0)-(C.S.M[ym]||0);
-      h+='<div class="bt-mr"><span>'+TH[+ym.slice(5)]+' '+ym.slice(2,4)+'</span><span>'+(bm[ym]?fmt(bm[ym]):'–')+'</span><span>'+(C.S.M[ym]?fmt(C.S.M[ym]):'–')+'</span>'+
-         '<span class="'+(cum<0?'neg':'')+'">'+(cum<0?'−':'')+fmt(Math.abs(cum))+'</span></div>'; });
-    h+='</div>';
+function btDetail(r,C){
+  const TH=["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+  let h='<div class="bt-d">';
+  if(C.ov.length) h+='<div class="bt-warn">⚠️ ช่วงวันที่ทับกับบูท '+C.ov.map(btRecName).join(", ")+' (สาขาเดียวกัน) — ยอดขายจะถูกนับซ้ำ แก้วันเริ่ม/วันจบให้ไม่ทับกัน</div>';
+  // สรุปแบบกระทบยอด
+  h+='<div class="bt-rd '+C.st+'">'+
+     '<div class="bt-rl"><span>ส่งไป (ใบกำกับ '+C.B.filter(b=>b.type==="iv").length+' ใบ)</span><b>'+fmt(C.sent)+'</b></div>'+
+     '<div class="bt-rl"><span>คืน (ใบลดหนี้ '+C.B.filter(b=>b.type==="cn").length+' ใบ)</span><b>−'+fmt(C.ret)+'</b></div>'+
+     '<div class="bt-rl"><span>ขายได้ (จากแอป · '+thDateFull(r.start)+' – '+(C.hi>"2100"?'ปัจจุบัน':thDateFull(C.hi))+')</span><b>−'+fmt(C.S.tot)+'</b></div>'+
+     '<div class="bt-rl tot"><span>'+(r.closed?'ส่วนต่าง (ควรเป็น 0)':'คงเหลือในห้าง (เปิดบิลไว้แต่ยังไม่ขาย/ยังไม่คืน)')+'</span><b class="'+(C.rem<-0.5||(r.closed&&Math.abs(C.rem)>=1)?'neg':'')+'">'+(C.rem<0?'−':'')+fmt(Math.abs(C.rem))+'</b></div>'+
+     (C.st==="red"?'<div class="bt-hint">ขายเกินของที่เปิดบิลไว้ ฿'+fmt(-C.rem)+' — ต้องเปิดใบกำกับเพิ่ม</div>':'')+
+     (C.st==="mis"?'<div class="bt-hint">ส่วนต่างไม่เป็น 0 = คืนของไม่ครบ / ของหาย / ยอดขายลงไม่ครบ / ยังเลือกบิลไม่ครบ</div>':'')+'</div>';
+  // รายเดือน (บูทระยะยาว)
+  if(r.kind!=="event"){
+    const bm={}; C.B.forEach(b=>{ const ym=(b.date||"").slice(0,7); bm[ym]=(bm[ym]||0)+(b.type==="cn"?-b.amt:b.amt); });
+    const yms=[...new Set(Object.keys(bm).concat(Object.keys(C.S.M)))].filter(Boolean).sort(); let cum=0;
+    if(yms.length){ h+='<div class="bt-mt"><div class="bt-mr hd"><span>เดือน</span><span>เปิดบิล</span><span>ขาย</span><span>คงเหลือสะสม</span></div>';
+      yms.forEach(ym=>{ cum+=(bm[ym]||0)-(C.S.M[ym]||0);
+        h+='<div class="bt-mr"><span>'+TH[+ym.slice(5)]+' '+ym.slice(2,4)+'</span><span>'+(bm[ym]?fmt(bm[ym]):'–')+'</span><span>'+(C.S.M[ym]?fmt(C.S.M[ym]):'–')+'</span>'+
+           '<span class="'+(cum<0?'neg':'')+'">'+(cum<0?'−':'')+fmt(Math.abs(cum))+'</span></div>'; });
+      h+='</div>'; }
   }
-  h+='<div class="bt-sub">บิลที่นับรวม</div>';
-  h+=C.B.length?C.B.map(b=>'<div class="bt-b"><span class="hist-badge '+b.type+'">'+(b.type==="cn"?"ลดหนี้":"ใบกำกับ")+'</span>'+
-      '<b>'+(b.no||"-")+'</b><small>'+thDateFull(b.date)+(b.src==="ext"?' · นอกแอป':(b.guess?' · จับคู่จากชื่อลูกค้า':''))+'</small>'+
-      '<em>'+(b.type==="cn"?'−':'')+'฿'+fmt(b.amt)+'</em>'+
-      (b.src==="ext"?'<button data-btx="'+br+'|'+b.id+'">ลบ</button>':'<button data-btskip="'+b.id+'">ไม่นับ</button>')+'</div>').join("")
-    :'<div class="bt-empty">ยังไม่มีบิลของบูทนี้</div>';
-  // เอกสารที่ตั้ง "ไม่นับ" ไว้ (กดเพื่อนับกลับ)
-  const skipped=data.docs.filter(d=>data.billtrack.docBr[d.id]==="skip" && (btGuess(d)===br || (d.custInfo&&d.custInfo.booth)===br));
-  if(skipped.length) h+='<div class="bt-empty" style="margin-top:4px">ไม่นับ: '+skipped.map(d=>'<button class="bt-un" data-btown="'+d.id+'" data-btbr="'+br+'">↺ '+d.no+'</button>').join(" ")+'</div>';
-  // เอกสารในแอปที่ยังไม่รู้ว่าเป็นของบูทไหน
-  const orphan=data.docs.filter(d=>!btDocBooth(d));
-  if(orphan.length) h+='<div class="bt-warn">มีเอกสาร '+orphan.length+' ใบที่ระบบไม่รู้ว่าเป็นของบูทไหน: '+
-    orphan.map(d=>'<button data-btown="'+d.id+'" data-btbr="'+br+'">+ '+d.no+'</button>').join(" ")+'</div>';
-  h+='<div class="bt-sub">+ บิลที่เปิดนอกแอป (เช่น Peak)</div>'+
-    '<div class="bt-add"><select id="btxT"><option value="iv">ใบกำกับ</option><option value="cn">ใบลดหนี้</option></select>'+
-    '<input id="btxNo" placeholder="เลขที่"><input id="btxD" type="date"><input id="btxA" type="number" inputmode="decimal" placeholder="ยอดก่อนหักส่วนลด (รวม VAT)">'+
-    '<button data-btadd="'+br+'">เพิ่ม</button></div></div>';
-  return h;
+  // บิลในบูทนี้
+  h+='<div class="bt-sub">บิลในบูทนี้ ('+C.B.length+')</div>'+
+    (C.B.length?C.B.map(b=>'<div class="bt-b"><span class="hist-badge '+b.type+'">'+(b.type==="cn"?"ลดหนี้":"ใบกำกับ")+'</span>'+(b.peak?'<span class="hist-badge peak">Peak</span>':'')+
+      '<b>'+(b.no||"-")+'</b><small>'+thDateFull(b.date)+(b.type==="cn"&&b.ref?' · อ้างอิง '+b.ref:'')+'</small><em>'+(b.type==="cn"?'−':'')+'฿'+fmt(b.amt)+'</em>'+
+      '<button data-btrm="'+r.id+'|'+b.id+'">เอาออก</button></div>').join(""):'<div class="bt-empty">ยังไม่มีบิล — กด "เลือกบิลจากประวัติ"</div>');
+  // ตัวเลือกบิลจากประวัติ
+  if(btPick===r.id){
+    const free=data.docs.filter(d=>!btOwner(d.id)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+    const sug=d=>((d.custInfo&&d.custInfo.booth)||btGuess(d))===r.br;
+    const list=free.filter(sug).concat(free.filter(d=>!sug(d)));
+    h+='<div class="bt-pick"><div class="bt-sub">เลือกบิลจากประวัติ (บิลที่ยังไม่อยู่ในบูทไหน)</div>'+
+      // ไม่ติ๊กให้ล่วงหน้า — ให้บัญชีเลือกเองทุกใบ (ใบ "แนะนำ" = ลูกค้าตรงกับสาขานี้ อยู่บนสุด)
+      (list.length?list.map(d=>'<label class="bt-pi"><input type="checkbox" value="'+d.id+'">'+
+        '<span class="pi-t"><span class="hist-badge '+d.type+'">'+(d.type==="cn"?"ลดหนี้":"ใบกำกับ")+'</span>'+(d.peak?'<span class="hist-badge peak">Peak</span>':'')+
+        '<b>'+d.no+'</b>'+(sug(d)?' <i>แนะนำ</i>':'')+'</span>'+
+        '<em>'+(d.type==="cn"?'−':'')+'฿'+fmt(docGross(d))+'</em>'+
+        '<small>'+thDateFull(d.date)+' · '+String(d.custName||"").trim()+(d.ref?' · อ้างอิง '+d.ref:'')+
+          (data.docs.some(x=>x.id!==d.id && normNo(x.no)===normNo(d.no) && x.type!==d.type)?'<br><u>⚠️ เลขซ้ำกับใบ'+(d.type==="cn"?'กำกับ':'ลดหนี้')+' — อาจบันทึกซ้ำ</u>':'')+'</small></label>').join("")
+        :'<div class="bt-empty">ไม่มีบิลที่ยังว่าง — บันทึกใบกำกับ/ใบลดหนี้ในเอกสารห้างก่อน (ใบจาก Peak ติ๊ก "ออกใน Peak แล้ว")</div>')+
+      '<div class="bt-2"><button class="ghost" data-btpickx="1">ยกเลิก</button><button data-btpickok="'+r.id+'">ใส่บิลที่เลือก</button></div></div>';
+  } else h+='<button class="bt-addbtn sm" data-btpick="'+r.id+'">+ เลือกบิลจากประวัติ</button>';
+  // ตั้งค่าบูท
+  h+='<div class="bt-sub">ตั้งค่าบูท</div><div class="bt-edit">'+
+    '<label>ชื่อเรียก<input data-bte="'+r.id+'|name" value="'+String(r.name||"").replace(/"/g,"&quot;")+'" placeholder="'+r.br+'"></label>'+
+    '<div class="bt-2"><label>วันเริ่ม<input type="date" data-bte="'+r.id+'|start" value="'+(r.start||"")+'"></label>'+
+    '<label>วันจบ'+(r.kind==="event"?'':' (ถ้ามี)')+'<input type="date" data-bte="'+r.id+'|end" value="'+(r.end||"")+'"></label></div>'+
+    '<div class="bt-2"><button data-btclose="'+r.id+'">'+(r.closed?'↺ เปิดบูทอีกครั้ง':'✓ ปิดบูท (จบงาน/เลิกบูท)')+'</button>'+
+    '<button class="ghost del" data-btdel="'+r.id+'">ลบบูทนี้</button></div></div>';
+  return h+'</div>';
 }
 function btBind(box){
-  const save=()=>{ store.write(data); renderTrack(); };
-  box.querySelectorAll("[data-bts]").forEach(i=>i.onchange=()=>{ const c=btCfg(i.dataset.bts); c.start=i.value; c.st=Date.now(); save(); });
-  box.querySelectorAll("[data-btskip]").forEach(b=>b.onclick=()=>{ data.billtrack.docBr[b.dataset.btskip]="skip"; save(); toast("ไม่นับเอกสารนี้แล้ว"); });
-  box.querySelectorAll("[data-btown]").forEach(b=>b.onclick=()=>{ data.billtrack.docBr[b.dataset.btown]=b.dataset.btbr; save(); });
-  box.querySelectorAll("[data-btx]").forEach(b=>b.onclick=()=>{ const [br,id]=b.dataset.btx.split("|"); const c=btCfg(br);
-    if(!confirm("ลบบิลนอกแอปใบนี้?")) return; const x=c.ext.find(y=>y.id===id); if(x){ x.del=true; x.t=Date.now(); } save(); });   // ลบแบบมีร่องรอย ให้เครื่องอื่นลบตาม
-  box.querySelectorAll("[data-btadd]").forEach(b=>b.onclick=()=>{
-    const no=document.getElementById("btxNo").value.trim(), dt=document.getElementById("btxD").value, a=num(document.getElementById("btxA").value);
-    if(!no||!dt||!(a>0)){ alert("ใส่เลขที่ วันที่ และยอดให้ครบ"); return; }
-    btCfg(b.dataset.btadd).ext.push({id:"X"+Date.now(),no,date:dt,type:document.getElementById("btxT").value,amt:a,t:Date.now()}); save(); });
+  const rec=id=>btAll().find(r=>r.id===id);
+  const op=document.getElementById("bnOpen"); if(op) op.onclick=()=>{ btAdding=true; renderTrack(); document.getElementById("bnStart").value=todayISO; };
+  const cc=document.getElementById("bnCancel"); if(cc) cc.onclick=()=>{ btAdding=false; renderTrack(); };
+  const sv=document.getElementById("bnSave"); if(sv) sv.onclick=()=>{
+    const br=document.getElementById("bnBr").value, start=document.getElementById("bnStart").value, end=document.getElementById("bnEnd").value;
+    const kind=(document.querySelector('input[name="bnKind"]:checked')||{}).value||"long";
+    if(!start){ alert("ใส่วันเริ่มของบูท"); return; }
+    if(end && end<start){ alert("วันจบต้องไม่ก่อนวันเริ่ม"); return; }
+    const r={id:"B"+Date.now(), br, name:document.getElementById("bnName").value.trim(), kind, start, end, bills:[], closed:false, t:Date.now()};
+    data.billtrack.list.push(r); btAdding=false; btOpen=r.id; btPick=r.id; btSave(r); toast("เพิ่มบูทแล้ว — เลือกบิลจากประวัติ");
+  };
+  box.querySelectorAll("[data-btpick]").forEach(b=>b.onclick=()=>{ btPick=b.dataset.btpick; renderTrack(); });
+  box.querySelectorAll("[data-btpickx]").forEach(b=>b.onclick=()=>{ btPick=""; renderTrack(); });
+  box.querySelectorAll("[data-btpickok]").forEach(b=>b.onclick=()=>{ const r=rec(b.dataset.btpickok); if(!r) return;
+    const ids=[...box.querySelectorAll('.bt-pick input:checked')].map(i=>i.value);
+    r.bills=(r.bills||[]).concat(ids.filter(id=>!r.bills.includes(id))); btPick=""; btSave(r); toast("ใส่บิล "+ids.length+" ใบแล้ว"); });
+  box.querySelectorAll("[data-btrm]").forEach(b=>b.onclick=()=>{ const [rid,did]=b.dataset.btrm.split("|"), r=rec(rid); if(!r) return;
+    r.bills=r.bills.filter(x=>x!==did); btSave(r); });
+  box.querySelectorAll("[data-bte]").forEach(i=>i.onchange=()=>{ const [rid,k]=i.dataset.bte.split("|"), r=rec(rid); if(!r) return;
+    if(k==="end" && i.value && r.start && i.value<r.start){ alert("วันจบต้องไม่ก่อนวันเริ่ม"); i.value=r.end||""; return; }
+    r[k]=i.value.trim(); btSave(r); });
+  box.querySelectorAll("[data-btclose]").forEach(b=>b.onclick=()=>{ const r=rec(b.dataset.btclose); if(!r) return;
+    r.closed=!r.closed; r.cd=r.closed?(r.end||todayISO):""; btSave(r); toast(r.closed?"ปิดบูทแล้ว":"เปิดบูทอีกครั้งแล้ว"); });
+  box.querySelectorAll("[data-btdel]").forEach(b=>b.onclick=()=>{ const r=rec(b.dataset.btdel); if(!r) return;
+    if(!confirm("ลบบูท \""+btRecName(r)+"\"?\n(บิลในประวัติไม่ถูกลบ แค่เอาออกจากการติดตาม)")) return;
+    r.del=true; btOpen=""; btSave(r); });
 }
 /* ---- ประวัติเอกสาร ---- */
 function docSnapshot(){
@@ -6010,14 +6098,20 @@ function docSnapshot(){
     cust:document.getElementById("docCust").value, custName:c.name||"", custInfo:custSnap(c),
     ref:document.getElementById("docRef").value, reason:document.getElementById("docReason").value,
     refDate:toAD(document.getElementById("docRefDate").value), refAmt:document.getElementById("docRefAmt").value,
+    peak:document.getElementById("docPeak").checked,
     qty:t.qty, total:t.after, saved:Date.now()};
 }
+// เอกสารเดียวกัน = เลขที่ + ประเภท + ลูกค้าเดียวกัน (เลขซ้ำแต่คนละลูกค้า = คนละใบ ไม่ทับกัน)
+function docCustKey(d){ return String((d.custInfo&&d.custInfo.name)||d.custName||"").replace(/\s+/g,"").toUpperCase(); }
 function saveDocFinal(){
   const no=document.getElementById("docNo").value.trim();
   if(!no){ alert("กรุณาใส่เลขที่เอกสารก่อนบันทึก"); return; }
   if(!docRows.length){ alert("ยังไม่มีรายการสินค้า"); return; }
   const snap=docSnapshot();
-  const idx=data.docs.findIndex(d=>d.no===no && d.type===docMode);
+  const ck=docCustKey(snap);
+  const idx=data.docs.findIndex(d=>d.no===no && d.type===docMode && docCustKey(d)===ck);
+  const other=data.docs.find(d=>d.no===no && d.type===docMode && docCustKey(d)!==ck);
+  if(idx<0 && other && !confirm("⚠️ เลขที่ "+no+" ใช้กับเอกสารของลูกค้าอื่นแล้ว\n("+(other.custName||"").trim()+")\n\nใบกำกับ/ใบลดหนี้ในเล่มเดียวกันห้ามใช้เลขซ้ำ — ตรวจกับบัญชีก่อน\nยังต้องการบันทึกเป็นอีกใบไหม?")) return;
   if(idx>=0){
     if(!confirm("มีเอกสารเลขที่ "+no+" อยู่แล้ว\n\nต้องการบันทึกทับไหม?")) return;
     snap.id=data.docs[idx].id; data.docs[idx]=snap;
@@ -6034,11 +6128,11 @@ function renderHist(){
   if(!list.length){ box.innerHTML='<div class="empty">'+(data.docs.length?"ไม่พบเอกสารที่ค้นหา":"ยังไม่มีเอกสารที่บันทึก — กรอกแล้วกด \"บันทึกเอกสาร\"")+'</div>'; return; }
   box.innerHTML=list.map(d=>
     '<div class="hist-r"><div class="hist-i">'+
-      '<b><span class="hist-badge '+d.type+'">'+(d.type==="cn"?"ใบลดหนี้":"ใบกำกับ")+'</span>'+(d.no||"-")+'</b>'+
+      '<b><span class="hist-badge '+d.type+'">'+(d.type==="cn"?"ใบลดหนี้":"ใบกำกับ")+'</span>'+(d.peak?'<span class="hist-badge peak">Peak</span>':'')+(d.no||"-")+'</b>'+
       '<small>'+thDate(d.date)+' · '+(d.custName||"")+'<br>'+fmt(d.qty)+' ตัว'+(d.ref?' · อ้างอิง '+d.ref:'')+'</small></div>'+
     '<div class="hist-amt">฿'+fmt2(d.total)+'</div>'+
     '<div class="hist-acts"><button data-hopen="'+d.id+'">เปิด</button>'+
-      '<button data-hprint="'+d.id+'">🖨️ พิมพ์</button>'+
+      (d.peak?'':'<button data-hprint="'+d.id+'">🖨️ พิมพ์</button>')+
       '<button class="del" data-hdel="'+d.id+'">ลบ</button></div></div>').join("");
   box.querySelectorAll("[data-hopen]").forEach(b=>b.onclick=()=>loadDoc(b.dataset.hopen,false));
   box.querySelectorAll("[data-hprint]").forEach(b=>b.onclick=()=>loadDoc(b.dataset.hprint,true));
@@ -6058,6 +6152,7 @@ function loadDoc(id, doPrint){
   const set=(i,v)=>{ const el=document.getElementById(i); if(el&&v!==undefined) el.value=v; };
   set("docNo",d.no); set("docDate",d.date); set("docCredit",d.credit); set("docDisc",d.disc);
   set("docRef",d.ref); set("docReason",d.reason); set("docRefDate",d.refDate||""); set("docRefAmt",d.refAmt||"");
+  document.getElementById("docPeak").checked=!!d.peak;
   if(d.cust && data.doccust.some(c=>c.id===d.cust)) set("docCust",d.cust);
   docCustSnap = d.custInfo ? Object.assign({id:d.cust}, d.custInfo) : null;
   docLoadedName = d.custInfo ? "" : String(d.custName||"").trim();   // เอกสารเก่า (ก่อนมีการเก็บข้อมูลลูกค้า)
@@ -6069,14 +6164,13 @@ function loadDoc(id, doPrint){
 function renderAcct(){
   // สรุปสถานะติดตามบิลไว้บนสุด + ป้ายบนปุ่มหน้าแรก
   let red=[], need=0, chk=0;
-  try{ BT_GROUPS().forEach(g=>g.items.forEach(br=>{ const C=btCalc(br);
-    if(C.st==="red"){ red.push(br); need+=-C.rem; } if(C.st==="nobill"||C.st==="warn") chk++; })); }catch(e){}
+  try{ const Sm=btSummary(); red=Sm.red; need=Sm.need; chk=Sm.chk.length; }catch(e){}
   const al=document.getElementById("acctAlert");
   if(al) al.innerHTML = red.length
     ? '<button class="ac-alert" data-acdoc="track"><b>🔴 ต้องเปิดบิลเพิ่ม '+red.length+' บูท · ฿'+fmt(need)+'</b><small>'+red.join(" · ")+' — กดเพื่อดู</small></button>'
     : '';
   const tn=document.getElementById("acTrackN");
-  if(tn) tn.textContent = red.length ? "🔴 เกินบิล "+red.length+" บูท" : (chk ? "⚠️ ตรวจไม่ได้ "+chk+" บูท" : "🟢 ไม่มีบูทเกินบิล");
+  if(tn) tn.textContent = red.length ? "🔴 เกินบิล "+red.length+" บูท" : (chk ? "⚠️ ต้องตรวจ "+chk+" บูท" : (btAll().length?"🟢 ไม่มีบูทเกินบิล":"กด + เพิ่มบูท"));
   const hn=document.getElementById("acHistN"); if(hn) hn.textContent="บันทึกแล้ว "+(data.docs||[]).length+" ใบ";
   const bd=document.getElementById("acctBadge"); if(bd){ bd.textContent=red.length?("🔴 "+red.length):""; bd.style.display=red.length?"":"none"; }
 }
@@ -6184,7 +6278,7 @@ document.getElementById("docClear").onclick=()=>{
   docRows=[]; saveDocDraft(); renderDocItems();
 };
 document.getElementById("docCust").addEventListener("change",()=>{ docCustSnap=null; docLoadedName=""; });
-["docNo","docDate","docCredit","docDisc","docCust","docRef","docReason","docRefDate","docRefAmt"].forEach(id=>{
+["docNo","docDate","docCredit","docDisc","docCust","docRef","docReason","docRefDate","docRefAmt","docPeak"].forEach(id=>{
   const el=document.getElementById(id); if(!el) return;
   el.addEventListener("input",()=>{ saveDocDraft(); renderDocSum(); });
   el.addEventListener("change",()=>{ saveDocDraft(); renderDocSum(); });
@@ -6195,6 +6289,7 @@ document.getElementById("docNew").onclick=()=>{
   docCustSnap=null; docLoadedName="";
   docRows=[]; document.getElementById("docNo").value=""; document.getElementById("docRef").value="";
   document.getElementById("docRefDate").value=""; document.getElementById("docRefAmt").value="";
+  document.getElementById("docPeak").checked=false;
   document.getElementById("docDate").value=todayISO;
   saveDocDraft(); renderDocItems(); toast("เริ่มใบใหม่");
 };
@@ -6239,6 +6334,8 @@ function docPrintCheck(){
 }
 function docPrint(){
   if(!docRows.length){ toast("ยังไม่มีรายการ"); return; }
+  if(document.getElementById("docPeak").checked){
+    alert("ใบนี้ติ๊กไว้ว่า \"ออกใน Peak แล้ว\"\n\nห้ามพิมพ์ซ้ำจากแอป ไม่งั้นจะมีใบกำกับ/ใบลดหนี้ 2 ใบเลขเดียวกัน\nให้ใช้ PDF จาก Peak แทน"); return; }
   const W=docPrintCheck();
   if(W.length && !confirm("⚠️ ตรวจพบ "+W.length+" จุด\n\n• "+W.join("\n• ")+"\n\nพิมพ์ต่อหรือไม่?")) return;
   const t=docTotals(), c=docCust(), isCN=(docMode==="cn");
