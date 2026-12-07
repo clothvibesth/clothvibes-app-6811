@@ -1783,9 +1783,57 @@ function loadCfg(){ try{ return JSON.parse(localStorage.getItem(SYNC_KEY)||"null
 let syncCfg=loadCfg();
 const store={
   read(){ try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):structuredClone(mem);}catch(e){return structuredClone(mem);} },
-  write(d){ mem=structuredClone(d); try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){} flashSaved(); if(!suppressPush && syncCfg) schedulePush(); }
+  write(d){
+    // แก้ในเครื่อง -> ประทับเวลาให้รายการที่เปลี่ยน (ค่าใช้จ่าย/ค่าธรรมเนียม/GP/เอกสารที่ลบ) เพื่อให้ Sync รู้ว่าอันไหนใหม่กว่า
+    if(d===data){ try{ if(suppressPush) recSnap(); else autoStamp(); }catch(e){ console.warn("stamp",e); } }
+    mem=structuredClone(d);
+    let ok=true;
+    try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(e){ ok=false; storeFull(); }
+    if(ok) flashSaved();
+    if(!suppressPush && syncCfg) schedulePush();
+  }
 };
 function blank(){ return {prices:{},branches:{},vatMode:"inc",hideCost:false}; }
+// พื้นที่เก็บข้อมูลในเครื่องเต็ม -> เตือนชัดๆ ครั้งเดียวต่อการเปิดแอป (ข้อมูลยังส่งขึ้น Sync ได้)
+let storeWarned=false;
+function storeFull(){
+  if(storeWarned) return; storeWarned=true;
+  alert("⚠️ บันทึกลงเครื่องไม่ได้ — พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็ม\n\n"+
+    (syncCfg?"ข้อมูลล่าสุดยังส่งขึ้น Google Sheet (Sync) ได้ แต่ถ้าปิดแอปตอนออฟไลน์อาจหาย\n":"ยังไม่ได้ตั้ง Sync — ข้อมูลล่าสุดจะหายเมื่อปิดแอป\n")+
+    "กรุณากด 💾 สำรองข้อมูลทันที แล้วแจ้งผู้ดูแลระบบ");
+}
+/* ===== ประทับเวลาอัตโนมัติ (สำหรับ Sync แบบ "แก้ล่าสุดชนะ") =====
+   เก็บภาพข้อมูลล่าสุดไว้ แล้วเทียบตอนบันทึก: รายการไหนเปลี่ยน -> ใส่เวลา (_t / gpT / docDel)
+   ไม่ต้องตามแก้ทุกจุดที่เขียนข้อมูล และข้อมูลเดิมไม่เปลี่ยนรูปแบบ (เพิ่มฟิลด์เวลาอย่างเดียว) */
+let _snap=null;
+const _noT=(k,v)=>k==="_t"?undefined:v;
+function _recMap(){
+  const m={};
+  const E=data.expenses||{}; for(const ym in E) for(const br in (E[ym]||{})) m["e\u0001"+ym+"\u0001"+br]=JSON.stringify(E[ym][br],_noT);
+  const F=data.fees||{}; for(const pl in F) for(const ym in (F[pl]||{})) m["f\u0001"+pl+"\u0001"+ym]=JSON.stringify(F[pl][ym],_noT);
+  const G=data.gp||{}; for(const br in G) m["g\u0001"+br]=String(G[br]);
+  (data.docs||[]).forEach(d=>{ m["d\u0001"+d.id]=(d.no||"")+"\u0001"+(d.type||"")+"\u0001"+docCustKey(d); });
+  return m;
+}
+function recSnap(){ _snap=_recMap(); }
+function autoStamp(){
+  if(!_snap){ recSnap(); return; }
+  const cur=_recMap(), now=Date.now();
+  data.gpT=data.gpT||{}; data.docDel=data.docDel||{};
+  for(const k in cur){ if(_snap[k]===cur[k]) continue;
+    const p=k.split("\u0001");
+    if(p[0]==="e") data.expenses[p[1]][p[2]]._t=now;
+    else if(p[0]==="f") data.fees[p[1]][p[2]]._t=now;
+    else if(p[0]==="g") data.gpT[p[1]]=now;
+  }
+  for(const k in _snap){ if(k in cur) continue;
+    const p=k.split("\u0001");
+    if(p[0]==="g") data.gpT[p[1]]=now;                         // ลบค่า GP -> ให้เครื่องอื่นลบตาม
+    else if(p[0]==="d"){ const q=_snap[k].split("\u0001");      // ลบเอกสาร -> เก็บรายการลบ
+      data.docDel[p[1]]={t:now, k:q.join("|")}; }
+  }
+  _snap=cur;
+}
 let data=Object.assign(blank(),store.read());
 fixBEKeys(data);   // แก้คีย์วันที่ปี พ.ศ. ที่ลงผิด (บันทึกจริงตอนบันทึกครั้งถัดไป)
 data.prices=data.prices||{}; data.branches=data.branches||{}; data.vatMode=data.vatMode||"inc"; data.hideCost=!!data.hideCost; data.gpPct=data.gpPct||0; data.wages=data.wages||0; data.rent=data.rent||0; data.elec=data.elec||0; data.comm=data.comm||0;
@@ -1845,7 +1893,9 @@ function ensureLines(vid,br,dt){
   return [{q, p:priceOfVar(vid,br,dt)}];
 }
 // GP% คงที่รายสาขา (ตั้งครั้งเดียว ใช้ทุกเดือน) — ย้ายมาจาก expenses[ym][br].gp
-data.gp=data.gp||{};
+data.gp=data.gp||{}; data.gpT=data.gpT||{}; data.docDel=data.docDel||{};
+data.docs=docApplyDel(data.docs||[], data.docDel);
+recSnap();   // ภาพข้อมูลตอนเปิดแอป (ใช้เทียบหาว่าแก้อะไรตอนบันทึก)
 (function migrateGp(){
   if(Object.keys(data.gp).length) return;
   const yms=Object.keys(data.expenses||{}).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
@@ -1856,7 +1906,7 @@ data.gp=data.gp||{};
 const fmt=n=>Number(n).toLocaleString("th-TH",{maximumFractionDigits:0});
 const fmt2=n=>Number(n).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});
 const isoLocal=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const todayISO=isoLocal(new Date());
+let todayISO=isoLocal(new Date());   // อัปเดตเองเมื่อข้ามวัน (ดู checkToday)
 let currentBranch=null,currentChain="",currentDate=todayISO;
 const thaiDate=iso=>new Date(iso+"T00:00:00").toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 // ราคาตามช่องทาง: บูท=price (ต่อรุ่น) | สาขาหลัก=pm รายไซส์ ถ้ามี ไม่งั้น pmain
@@ -2355,6 +2405,7 @@ function setDayPrice(vid,val){
   data.pxn[currentBranch]=data.pxn[currentBranch]||{};
   data.pxn[currentBranch][currentDate]=data.pxn[currentBranch][currentDate]||{};
   data.pxn[currentBranch][currentDate][vid]=val;
+  stampTs(currentBranch,currentDate);   // ให้ Sync รู้ว่าวันนี้แก้ล่าสุด (ราคาไม่โดนข้อมูลเก่าทับ)
   store.write(data); renderLines(); refreshSummary();
 }
 function clearDayPrice(vid){
@@ -2362,6 +2413,7 @@ function clearDayPrice(vid){
   if(d){ delete d[vid];
     if(!Object.keys(d).length) delete b[currentDate];
     if(b && !Object.keys(b).length) delete data.pxn[currentBranch]; }
+  stampTs(currentBranch,currentDate);
   store.write(data); renderLines(); refreshSummary();
 }
 function hasDayPrice(vid){
@@ -2533,14 +2585,8 @@ function fixBEKeys(d){
 function mergeData(into,inc){
   inc=inc||{};
   into.prices=Object.assign(into.prices||{},inc.prices||{});
-  into.pxn=into.pxn||{};
-  const ix=inc.pxn||{};
-  for(const br in ix){ into.pxn[br]=into.pxn[br]||{};
-    for(const dt in ix[br]){ into.pxn[br][dt]=Object.assign(into.pxn[br][dt]||{}, ix[br][dt]||{}); } }
-  into.pay=into.pay||{};
-  const ip=inc.pay||{};
-  for(const br in ip){ into.pay[br]=into.pay[br]||{};
-    for(const dt in ip[br]){ into.pay[br][dt]=Object.assign(into.pay[br][dt]||{}, ip[br][dt]||{}); } }
+  // ราคาจริง/วิธีชำระ/บรรทัดราคา: ข้อมูลรายวันคู่กับยอดขาย -> วันไหนอีกฝั่งแก้ทีหลัง (ts ใหม่กว่า) ใช้ทั้งวันของฝั่งนั้น
+  mergeDayMap(into,inc,"pxn"); mergeDayMap(into,inc,"pay"); mergeDayMap(into,inc,"lines");
   into.prices2=into.prices2||{booth:{},main:{}};
   if(inc.prices2){ Object.assign(into.prices2.booth||{}, inc.prices2.booth||{}); Object.assign(into.prices2.main||{}, inc.prices2.main||{}); }
   // เอกสารห้าง: รวมตาม id (ใบเดียวกันยึดฉบับที่บันทึกล่าสุด)
@@ -2550,6 +2596,11 @@ function mergeData(into,inc){
     if(i<0) into.docs.push(d);
     else if((d.saved||0)>(into.docs[i].saved||0)) into.docs[i]=d;
   });
+  // เอกสารที่ถูกลบ (ประวัติ) — เก็บรายการลบ แล้วตัดออกทั้ง 2 ฝั่ง (เดิมซิงค์แล้วใบที่ลบกลับมา)
+  into.docDel=into.docDel||{};
+  const idd=inc.docDel||{};
+  for(const id in idd){ if(!into.docDel[id] || (idd[id].t||0)>(into.docDel[id].t||0)) into.docDel[id]=idd[id]; }
+  into.docs=docApplyDel(into.docs, into.docDel);
   // ทะเบียนลูกค้า: รวมตาม id
   into.doccust=into.doccust||[];
   (inc.doccust||[]).forEach(c=>{
@@ -2572,22 +2623,25 @@ function mergeData(into,inc){
     if(Array.isArray(into.orders[br][dt])) into.orders[br][dt]=into.orders[br][dt].filter(o=>!into.orderDel[o.id]);
   }
   // บรรทัดแยกราคา: ยึดฝั่งที่ส่งมาถ้ามี (ไปคู่กับ branches/pxn ที่ merge ตาม ts อยู่แล้ว)
-  into.lines=into.lines||{};
-  const il=inc.lines||{};
-  for(const br in il){ into.lines[br]=into.lines[br]||{};
-    for(const dt in il[br]){ into.lines[br][dt]=Object.assign(into.lines[br][dt]||{}, il[br][dt]||{}); } }
+
   into.pbr=into.pbr||{};
   const ipb=inc.pbr||{};
   for(const b in ipb){ into.pbr[b]=Object.assign(into.pbr[b]||{}, ipb[b]||{}); }
   into.fees=into.fees||{};
   const ifz=inc.fees||{};
   for(const pl in ifz){ into.fees[pl]=into.fees[pl]||{};
-    for(const ym in ifz[pl]){ into.fees[pl][ym]=Object.assign(into.fees[pl][ym]||{}, ifz[pl][ym]||{}); } }
+    for(const ym in ifz[pl]){ const cur=into.fees[pl][ym], add=ifz[pl][ym]||{};
+      const w=recWin(cur,add);
+      if(w>0) into.fees[pl][ym]=add; else if(w===0) into.fees[pl][ym]=Object.assign(cur||{}, add); } }
   into.expenses=into.expenses||{};
   const ie=inc.expenses||{};
   for(const ym in ie){ into.expenses[ym]=into.expenses[ym]||{};
     for(const br in ie[ym]){
       const cur=into.expenses[ym][br]||{}, add=ie[ym][br]||{};
+      // แก้ล่าสุดชนะทั้งรายการ (รวมค่าใช้จ่ายอื่นที่ถูกลบ) · ข้อมูลเก่าที่ยังไม่มีเวลา -> รวมแบบเดิม
+      const w=recWin(into.expenses[ym][br],add);
+      if(w>0){ into.expenses[ym][br]=add; continue; }
+      if(w<0) continue;
       // ค่าใช้จ่ายอื่น: รวมรายการตามชื่อ (ไม่ทับกัน)
       const oth=(cur.others||[]).slice();
       (add.others||[]).forEach(o=>{
@@ -2600,6 +2654,12 @@ function mergeData(into,inc){
   if(inc.vatMode) into.vatMode=inc.vatMode;
   if(typeof inc.hideCost==="boolean") into.hideCost=inc.hideCost;
   if(inc.gpPct!==undefined) into.gpPct=inc.gpPct;
+  // GP % รายสาขา: ซิงค์ข้ามเครื่อง (เดิมไม่ซิงค์ -> กำไรแต่ละเครื่องไม่เท่ากัน)
+  into.gp=into.gp||{}; into.gpT=into.gpT||{};
+  { const ig=inc.gp||{}, igt=inc.gpT||{}, ks=new Set(Object.keys(ig).concat(Object.keys(igt)));
+    ks.forEach(br=>{ const it=igt[br]||0, lt=into.gpT[br]||0;
+      if(it>lt){ if(br in ig) into.gp[br]=ig[br]; else delete into.gp[br]; into.gpT[br]=it; }
+      else if(it===0 && lt===0 && !(br in into.gp) && (br in ig)) into.gp[br]=ig[br]; }); }
   // ติดตามบิลห้าง: วันเริ่ม (ใหม่กว่าชนะ) · บิลนอกแอปรวมตาม id (แก้/ลบล่าสุดชนะ) · การจับคู่เอกสาร
   if(inc.billtrack && inc.billtrack.list){
     into.billtrack=into.billtrack||{booths:{},docBr:{}}; into.billtrack.list=into.billtrack.list||[];
@@ -2650,6 +2710,28 @@ function mergeData(into,inc){
     }
   }
   return into;
+}
+// ใครชนะ: 1 = ฝั่งที่ส่งมาใหม่กว่า · −1 = ของเราใหม่กว่า · 0 = ไม่มีเวลาทั้งคู่ (ข้อมูลเก่า -> รวมแบบเดิม)
+function recWin(cur,add){ const lt=(cur&&cur._t)||0, it=(add&&add._t)||0; return it>lt?1:(it<lt?-1:(it?-1:0)); }
+// ข้อมูลรายวัน (pxn/pay/lines) ตัดสินตามเวลาของวันนั้น (ts) แบบเดียวกับยอดขาย
+function mergeDayMap(into,inc,key){
+  into[key]=into[key]||{}; const I=inc[key]||{}, T=inc.ts||{}, LT=into.ts||{};
+  const brs=new Set(Object.keys(I).concat(Object.keys(T)));
+  brs.forEach(br=>{
+    const days=new Set(Object.keys(I[br]||{}).concat(Object.keys(T[br]||{})));
+    days.forEach(dt=>{
+      const lt=(LT[br]||{})[dt]||0, it=(T[br]||{})[dt]||0, src=(I[br]||{})[dt];
+      if(it>lt){ if(src!==undefined){ into[key][br]=into[key][br]||{}; into[key][br][dt]=src; }
+                 else if(into[key][br]){ delete into[key][br][dt]; } }
+      else if(it===lt && src!==undefined){ into[key][br]=into[key][br]||{}; into[key][br][dt]=Object.assign(into[key][br][dt]||{}, src); }
+    });
+  });
+}
+// ตัดเอกสารที่ถูกลบออก: id ตรง หรือ เลขที่+ประเภท+ลูกค้าเดียวกันที่บันทึกก่อนเวลาลบ (ใบที่บันทึกใหม่หลังลบยังอยู่)
+function docApplyDel(docs,del){
+  const byK={}; for(const id in del){ const x=del[id]; if(x&&x.k) byK[x.k]=Math.max(byK[x.k]||0,x.t||0); }
+  return (docs||[]).filter(d=>{ if(del[d.id]) return false;
+    const k=(d.no||"")+"|"+(d.type||"")+"|"+docCustKey(d); return !(byK[k] && (d.saved||0)<=byK[k]); });
 }
 function onRestoreFile(e){
   const f=e.target.files&&e.target.files[0]; if(!f) return;
@@ -2993,7 +3075,20 @@ async function refreshAll(){
 }
 document.getElementById("refBtn").onclick=refreshAll;
 // กลับเข้าแอป (สลับแอป/ปลดล็อกจอ) -> ดึงข้อมูลล่าสุดให้เองอัตโนมัติ
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && syncCfg && !syncBusy) syncPull(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ checkToday(); if(syncCfg && !syncBusy) syncPull(); } });
+/* เปิดแอปค้างข้ามคืน: วันที่ "วันนี้" ต้องเลื่อนตาม (เดิมค้างเป็นวันที่เปิดแอป -> ยอดเช้าวันใหม่ลงวันก่อน)
+   ถ้ากำลังลงยอด "วันนี้" อยู่ -> ย้ายไปวันใหม่ให้ · ถ้าเลือกดูวันอื่นอยู่ -> ไม่ยุ่ง */
+function checkToday(){
+  const t=isoLocal(new Date()); if(t===todayISO) return;
+  const wasToday=(currentDate===todayISO); todayISO=t;
+  if(wasToday){ currentDate=t;
+    if(document.getElementById("screen-app").style.display==="block"){ refreshDateUI(); renderLines(); refreshSummary(); fitBottomPad(); }
+    toast("ขึ้นวันใหม่แล้ว — ลงยอดวันที่ "+thaiDate(t));
+  }
+  try{ refreshCurrent(); }catch(e){}
+}
+window.addEventListener("focus",checkToday);
+setInterval(checkToday,30000);
 // ปุ่มลูกตา: ซ่อน/แสดงยอดเงินบนหน้าแรก + หน้ายอดทั้งปี (การคัดลอกยังได้ตัวเลขจริง)
 (function(){
   const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
