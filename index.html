@@ -5435,6 +5435,15 @@ data.cpcoupons=data.cpcoupons||JSON.parse(JSON.stringify(CP_DEF));
   data.cpcoupons.__mig=true; store.write(data);
 })();
 
+/* วาดใหม่ขณะพิมพ์โดยไม่ให้เคอร์เซอร์เด้ง: เอาช่องเดิม (ที่กำลังพิมพ์อยู่) กลับไปวางแทนช่องใหม่ */
+function rerenderKeep(sel, fn){
+  const old=document.activeElement; fn();
+  const neu=sel && document.querySelector(sel);
+  if(old && neu && neu!==old && old.tagName===neu.tagName){
+    old.className=neu.className; neu.replaceWith(old);
+    try{ old.focus({preventScroll:true}); }catch(e){}
+  }
+}
 function renderCpCoupons(){
   const box=document.getElementById("cpnWrap");
   const dPct=cpVal("cpDisc",25), sharePct=cpVal("cpShare",35);
@@ -5452,7 +5461,8 @@ function renderCpCoupons(){
   box.querySelectorAll("[data-cf]").forEach(inp=>{
     inp.oninput=()=>{
       const c=data.cpcoupons[+inp.dataset.ci]; if(!c) return;
-      c[inp.dataset.cf]=num(inp.value); store.write(data); renderPromo();
+      c[inp.dataset.cf]=num(inp.value); store.write(data);
+      rerenderKeep('#cpnWrap [data-ci="'+inp.dataset.ci+'"][data-cf="'+inp.dataset.cf+'"]', renderPromo);
     };
   });
   box.querySelectorAll("[data-cdel]").forEach(b=>{
@@ -5647,10 +5657,7 @@ function renderSpTable(){
       const M=MODEL[mid], z=M.sizes[0];
       const real=z.pshopee ?? M.pshopee;
       if(!v || v===real) delete spTryPrice[mid]; else spTryPrice[mid]=v;
-      const pos=inp.selectionStart;
-      renderSpTable();
-      const again=document.querySelector('#spTable [data-pm="'+mid+'"]');
-      if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(e){} }
+      rerenderKeep('#spTable [data-pm="'+mid+'"]', renderSpTable);
     };
   });
 }
@@ -5796,10 +5803,12 @@ function renderDocItems(){
       const r=docRows[+inp.dataset.i]; if(!r) return;
       r[inp.dataset.f]= inp.type==="number" ? num(inp.value) : inp.value;
       saveDocDraft();
-      if(inp.type==="number"){ const pos=inp.selectionStart; renderDocItems();
-        const again=document.querySelector('#docItems [data-i="'+inp.dataset.i+'"][data-f="'+inp.dataset.f+'"]');
-        if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(e){} }
-      } else renderDocSum();
+      // ไม่วาดรายการใหม่ทั้งหมด (เดิมทำให้เคอร์เซอร์เด้งไปหน้าสุดตอนพิมพ์ตัวเลข) -> อัปเดตเฉพาะยอดของแถวนี้ + สรุป
+      if(inp.type==="number"){ const row=inp.closest(".doc-row");
+        const amt=row&&row.querySelector(".dc-amt"); if(amt) amt.textContent="฿"+fmt2(docQty(r)*num(r.price));
+        const ret=row&&row.querySelector(".dc-ret b"); if(ret) ret.textContent=fmt(Math.max(num(r.qty)-num(r.sold),0));
+      }
+      renderDocSum();
     };
   });
   box.querySelectorAll("[data-del]").forEach(b=>{
