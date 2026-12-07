@@ -792,6 +792,7 @@
   .hist-badge{display:inline-block;font-size:9.5px;padding:1px 7px;border-radius:20px;margin-right:5px;vertical-align:middle;}
   .hist-badge.iv{background:#e3f1fc;color:#0466a8;}
   .hist-badge.cn{background:#ffe7e0;color:#c0392b;}
+  .hist-badge.dn{background:#e6f4ea;color:#1e7a3c;}
   .hist-acts{display:flex;gap:6px;width:100%;margin-top:4px;}
   .hist-acts button{flex:1;background:#fff;border:1px solid #d5dee8;border-radius:9px;padding:7px;font-family:inherit;font-size:11.5px;cursor:pointer;color:var(--accent-deep);}
   .hist-acts .del{color:var(--minus);border-color:#f3c8bd;}
@@ -1309,6 +1310,7 @@
   <div class="ac-grid">
     <button class="ac-tile" data-acdoc="iv"><span>🧾</span><b>ใบกำกับภาษี</b><small>ใบส่งสินค้า / ใบแจ้งหนี้</small></button>
     <button class="ac-tile" data-acdoc="cn"><span>↩️</span><b>ใบลดหนี้</b><small>รับคืนสินค้าฝากขาย</small></button>
+    <button class="ac-tile" data-acdoc="dn"><span>➕</span><b>ใบเพิ่มหนี้</b><small>ปรับเพิ่มมูลค่าใบกำกับ</small></button>
     <button class="ac-tile" data-acdoc="hist"><span>📚</span><b>ประวัติเอกสาร</b><small id="acHistN">ค้นหา / เปิด / พิมพ์ซ้ำ</small></button>
     <button class="ac-tile" data-acdoc="track"><span>📊</span><b>ติดตามบิลห้าง</b><small id="acTrackN">เปิดบิล vs ยอดขาย</small></button>
   </div>
@@ -1373,6 +1375,7 @@
   <div class="doc-tabs">
     <button class="doc-tab on" data-dt="iv">ใบส่งสินค้า/ใบกำกับภาษี</button>
     <button class="doc-tab" data-dt="cn">ใบลดหนี้ (รับคืน)</button>
+    <button class="doc-tab" data-dt="dn">ใบเพิ่มหนี้</button>
     <button class="doc-tab" data-dt="hist">📚 ประวัติ</button>
     <button class="doc-tab" data-dt="track">📊 ติดตามบิล</button>
     <button class="doc-tab" data-dt="party">🏢 ทะเบียนคู่ค้า</button>
@@ -1383,7 +1386,7 @@
       <div class="rep-row">
         <div class="rep-field"><label>ค้นหา (เลขที่ / ลูกค้า)</label><input type="text" id="histQ" placeholder="เช่น IVCVTM" autocomplete="off"></div>
         <div class="rep-field"><label>ประเภท</label><select id="histType" autocomplete="off">
-          <option value="">ทั้งหมด</option><option value="iv">ใบกำกับภาษี</option><option value="cn">ใบลดหนี้</option>
+          <option value="">ทั้งหมด</option><option value="iv">ใบกำกับภาษี</option><option value="cn">ใบลดหนี้</option><option value="dn">ใบเพิ่มหนี้</option>
         </select></div>
       </div>
     </div>
@@ -5832,6 +5835,11 @@ function docTotals(){
 }
 /* ---- ใบลดหนี้: หาใบกำกับเดิม / ใบลดหนี้ก่อนหน้า / มูลค่าตาม ม.86/10 ---- */
 const normNo=x=>String(x||"").trim().toUpperCase();
+// ประเภทเอกสาร: iv ใบกำกับ · cn ใบลดหนี้ (รับคืน ม.86/10) · dn ใบเพิ่มหนี้ (ม.86/9) — cn/dn ต้องอ้างอิงใบกำกับเดิม
+const DOC_SHORT={iv:"ใบกำกับ",cn:"ลดหนี้",dn:"เพิ่มหนี้"}, DOC_FULL={iv:"ใบกำกับ",cn:"ใบลดหนี้",dn:"ใบเพิ่มหนี้"};
+const isAdjMode=m=>m==="cn"||m==="dn";
+const DN_REASON="ปรับเพิ่มมูลค่าสินค้าตามรายงานยอดขายจริงของห้าง ซึ่งจำหน่ายได้สูงกว่าราคาตามใบกำกับภาษี";
+const CN_REASON="รับคืนสินค้าฝากขายที่จำหน่ายไม่หมด";
 function cnRefIV(){ const ref=normNo(document.getElementById("docRef").value); if(!ref) return null;
   return data.docs.find(d=>d.type==="iv" && normNo(d.no)===ref) || null; }
 // ใบลดหนี้อื่นที่อ้างอิงใบกำกับเดียวกัน และออกก่อน/วันเดียวกับใบนี้ (ไม่นับเลขที่ใบนี้เอง)
@@ -5839,30 +5847,40 @@ function cnPriorList(){
   const ref=normNo(document.getElementById("docRef").value), me=normNo(document.getElementById("docNo").value);
   const dt=toAD(document.getElementById("docDate").value)||"9999";
   if(!ref) return [];
-  return data.docs.filter(d=>d.type==="cn" && normNo(d.ref)===ref && normNo(d.no)!==me && (d.date||"")<=dt)
+  return data.docs.filter(d=>(d.type==="cn"||d.type==="dn") && normNo(d.ref)===ref && !(normNo(d.no)===me && d.type===docMode) && (d.date||"")<=dt)
     .sort((a,b)=>(a.date||"").localeCompare(b.date||"")||normNo(a.no).localeCompare(normNo(b.no)));
 }
 // รุ่นในใบกำกับเดิมที่ยังไม่อยู่ในใบลดหนี้นี้ (ไม่นับรุ่นที่เคยคืนในใบลดหนี้ก่อนหน้าแล้ว)
 function cnMissing(iv){
   if(!iv) return [];
-  const done=new Set(); cnPriorList().forEach(d=>(d.rows||[]).forEach(r=>{ if(r.code) done.add(normNo(r.code)); }));
+  const done=new Set(); cnPriorList().filter(d=>d.type==="cn").forEach(d=>(d.rows||[]).forEach(r=>{ if(r.code) done.add(normNo(r.code)); }));
   return (iv.rows||[]).filter(r=>num(r.qty)>0 && r.code && !done.has(normNo(r.code)) && !docRows.some(x=>normNo(x.code)===normNo(r.code)));
 }
 function cnCalc(){
   const r2=x=>Math.round(x*100)/100, t=docTotals();
   const origAfter=num(document.getElementById("docRefAmt").value);
   const origBase=r2(origAfter/(1+VAT));
-  const prior=cnPriorList(), priorBase=r2(prior.reduce((s,d)=>s+r2(num(d.total)/(1+VAT)),0));
-  const before=r2(origBase-priorBase);          // มูลค่าก่อนออกใบนี้ (หลังหักใบลดหนี้เดิม)
-  const correct=r2(before-t.base);              // มูลค่าที่ถูกต้อง
-  return {t, has:origAfter>0, origAfter, origBase, prior, priorBase, before, correct, diff:t.base, vatDiff:t.vat};
+  const all=cnPriorList(), bs=L=>r2(L.reduce((s,d)=>s+r2(num(d.total)/(1+VAT)),0));
+  const prior=all.filter(d=>d.type==="cn"), priorDn=all.filter(d=>d.type==="dn");
+  const priorBase=bs(prior), priorDnBase=bs(priorDn);
+  const before=r2(origBase-priorBase+priorDnBase);   // มูลค่าก่อนออกใบนี้ (หลังใบลด/เพิ่มหนี้เดิม)
+  const correct=r2(docMode==="dn" ? before+t.base : before-t.base);   // มูลค่าที่ถูกต้อง
+  return {t, has:origAfter>0, origAfter, origBase, prior, priorBase, priorDn, priorDnBase, before, correct, diff:t.base, vatDiff:t.vat};
+}
+// บรรทัด "ใบก่อนหน้า" ในกล่องยอดตอนพิมพ์ (ใบลดหนี้/ใบเพิ่มหนี้)
+function adjPriorRows(C){
+  return (C.prior.length?'<div class="sr"><span>หัก ใบลดหนี้ก่อนหน้า<br><small>'+C.prior.map(d=>d.no).join(", ")+'</small></span><b>'+fmt2(C.priorBase)+'</b></div>':'')+
+         (C.priorDn.length?'<div class="sr"><span>บวก ใบเพิ่มหนี้ก่อนหน้า<br><small>'+C.priorDn.map(d=>d.no).join(", ")+'</small></span><b>'+fmt2(C.priorDnBase)+'</b></div>':'');
 }
 // ข้อความแสดงใต้ช่องกรอก (ในแอป)
 function renderCnInfo(){
   const box=document.getElementById("docRefInfo"); if(!box) return;
-  if(docMode!=="cn"){ box.innerHTML=""; return; }
+  if(!isAdjMode(docMode)){ box.innerHTML=""; return; }
   const iv=cnRefIV(), C=cnCalc(); let h="";
-  if(iv){
+  if(iv && docMode==="dn"){
+    h+='<div class="pr-note">📎 พบ '+iv.no+' ในประวัติ (ลว. '+thDateFull(iv.date)+' · ฿'+fmt2(iv.total)+') '+
+       '<button type="button" class="cn-pull" id="dnFill">ใช้วันที่/ยอดของใบนี้</button></div>';
+  } else if(iv){
     const missing=cnMissing(iv), first=!cnPriorList().length;
     h+='<div class="pr-note">📎 พบ '+iv.no+' ในประวัติ (ลว. '+thDateFull(iv.date)+' · ฿'+fmt2(iv.total)+') '+
        (first?'<button type="button" class="cn-pull" id="cnPull">ดึงรายการทั้งหมดจากใบกำกับเดิม</button>':'')+
@@ -5871,12 +5889,17 @@ function renderCnInfo(){
   if(C.has){
     h+='<div class="pr-note">มูลค่าตามใบเดิม (ก่อน VAT) ฿'+fmt2(C.origBase)+
        (C.prior.length?' · หักใบลดหนี้ก่อนหน้า '+C.prior.map(d=>d.no).join(", ")+' ฿'+fmt2(C.priorBase):'')+
+       (C.priorDn.length?' · บวกใบเพิ่มหนี้ก่อนหน้า '+C.priorDn.map(d=>d.no).join(", ")+' ฿'+fmt2(C.priorDnBase):'')+
        ' → มูลค่าที่ถูกต้อง <b>฿'+fmt2(C.correct)+'</b> · ผลต่าง ฿'+fmt2(C.diff)+' · VAT ฿'+fmt2(C.vatDiff)+
-       (C.correct<-0.005?'<br><b style="color:#c0392b">⚠️ คืนเกินมูลค่าใบกำกับเดิม — ตรวจจำนวน/เลขที่อ้างอิง</b>':'')+'</div>';
+       (docMode==="cn"&&C.correct<-0.005?'<br><b style="color:#c0392b">⚠️ คืนเกินมูลค่าใบกำกับเดิม — ตรวจจำนวน/เลขที่อ้างอิง</b>':'')+'</div>';
   } else if(document.getElementById("docRef").value.trim()){
     h+='<div class="pr-note" style="color:#b35c00">กรอก "ยอดตามใบกำกับเดิม" เพื่อให้ใบลดหนี้แสดงมูลค่าเดิม/มูลค่าที่ถูกต้อง/ผลต่าง ตาม ม.86/10</div>';
   }
   box.innerHTML=h;
+  const df=document.getElementById("dnFill");
+  if(df) df.onclick=()=>{ document.getElementById("docRefAmt").value=iv.total; document.getElementById("docRefDate").value=iv.date||"";
+    if(iv.disc!==undefined) document.getElementById("docDisc").value=iv.disc;
+    saveDocDraft(); renderDocSum(); toast("ใส่วันที่/ยอดจาก "+iv.no+" แล้ว"); };
   const pb=document.getElementById("cnPull");
   if(pb) pb.onclick=()=>{
     if(docRows.some(r=>r.code||num(r.qty)) && !confirm("แทนรายการปัจจุบันด้วยรายการจากใบกำกับเดิม?\n(ช่อง 'ขายได้' ของรุ่นที่กรอกไว้แล้วจะคงไว้)")) return;
@@ -5899,7 +5922,9 @@ function renderDocSum(){
     '<div class="cp-sum"><span><b>มูลค่าหลังหักส่วนลด</b></span><b style="font-size:16px;color:var(--accent-deep)">฿'+fmt2(t.after)+'</b></div>'+
     '<div class="cp-sum"><span style="padding-left:12px;color:#7b8794">— ฐานภาษี</span><span style="color:#7b8794">฿'+fmt2(t.base)+'</span></div>'+
     '<div class="cp-sum"><span style="padding-left:12px;color:#7b8794">— ภาษีมูลค่าเพิ่ม 7%</span><span style="color:#7b8794">฿'+fmt2(t.vat)+'</span></div>'+
-    (docMode==="cn"
+    (docMode==="dn"
+      ? '<div class="pr-note">มูลค่าที่เพิ่มขึ้น (รวม VAT) = <b>฿'+fmt2(t.after)+'</b> · ฐานภาษี ฿'+fmt2(t.base)+' · VAT ฿'+fmt2(t.vat)+'</div>'
+      : docMode==="cn"
       ? '<div class="pr-note">มูลค่าที่ลดลง (รวม VAT) = <b>฿'+fmt2(t.after)+'</b> · ฐานภาษี ฿'+fmt2(t.base)+' · VAT ฿'+fmt2(t.vat)+'</div>'
       : '<div class="pr-note">ยอดที่ห้างต้องชำระ = <b>฿'+fmt2(t.after)+'</b> (VAT ถอดจากยอดนี้ ไม่บวกเพิ่ม)</div>');
   renderCnInfo();
@@ -5937,11 +5962,18 @@ function setDocMode(m){
   if(isHist||isTrack||isParty){ docMode=prev; if(isHist) renderHist(); else if(isTrack) renderTrack(); else renderCustList();
     document.querySelectorAll(".doc-tab").forEach(b=>b.classList.toggle("on",b.dataset.dt===m));
     return; }
-  docShowCnFields(m==="cn");
-  document.getElementById("docHint").innerHTML= m==="cn"
+  docShowCnFields(isAdjMode(m));
+  document.getElementById("docHint").innerHTML= m==="dn"
+    ? '📌 ใบเพิ่มหนี้ (ม.86/9): อ้างอิงใบกำกับเดิม · ใส่รายการที่ปรับเพิ่ม เช่น "ปรับเพิ่มมูลค่าตามรายงานขาย" จำนวน 1 × ส่วนต่างราคาขาย (ก่อนหัก GP) · ส่งต้นฉบับให้ห้าง'
+    : m==="cn"
     ? '📌 ใบลดหนี้: กรอก <b>ส่งไป</b> และ <b>ขายได้</b> ระบบจะคำนวณจำนวนคืนให้ (ม.86/10 ต้องออกในเดือนที่รับคืนจริง)'
     : '📌 ใบกำกับภาษี: ราคา/หน่วยเป็น<b>ราคารวม VAT</b> · ส่วนลดหักจากยอดรวม · VAT ถอดจากยอดหลังหักส่วนลด';
-  loadDocDraft(); renderDocItems();
+  loadDocDraft();
+  // เหตุผลเริ่มต้นตามประเภท (ใบที่ยังไม่เคยมีร่าง)
+  const rs=document.getElementById("docReason");
+  if(m==="dn" && (!data.docdraft.dn || rs.value===CN_REASON)) rs.value=DN_REASON;
+  if(m==="cn" && rs.value===DN_REASON) rs.value=CN_REASON;
+  renderDocItems();
 }
 // ใบลดหนี้: โชว์ช่องอ้างอิง/ใบเดิม · ซ่อนช่องเครดิต (ใบลดหนี้ไม่มีเงื่อนไขเครดิต)
 function docShowCnFields(on){
@@ -5997,11 +6029,12 @@ function btCalcRec(r){
   const hi=r.end || (r.closed&&r.cd) || "2100-12-31";
   const S=btSales(r.br, r.start||"0000", hi);
   const sent=B.filter(b=>b.type==="iv").reduce((s,b)=>s+b.amt,0), ret=B.filter(b=>b.type==="cn").reduce((s,b)=>s+b.amt,0);
-  const billed=sent-ret, rem=billed-S.tot;
+  const add=B.filter(b=>b.type==="dn").reduce((s,b)=>s+b.amt,0);
+  const billed=sent-ret+add, rem=billed-S.tot;
   const st=!B.length?"nobill":(r.closed?(Math.abs(rem)<1?"done":"mis"):(!sent?"warn":(rem<-0.5?"red":(rem<billed*0.10?"yel":"grn"))));
   // บูทอื่นของสาขาเดียวกันที่ช่วงวันที่ทับกัน -> ยอดขายจะถูกนับซ้ำ
   const ov=btAll().filter(x=>x.id!==r.id && x.br===r.br && (x.start||"0000")<=hi && (r.start||"0000")<=(x.end||(x.closed&&x.cd)||"2100-12-31"));
-  return {B,S,sent,ret,billed,rem,st,hi,ov};
+  return {B,S,sent,ret,add,billed,rem,st,hi,ov};
 }
 const BT_CHIP=(C)=>({red:'🔴 ขายเกินบิล ฿'+fmt(-C.rem),yel:'🟡 ใกล้เต็ม',grn:'🟢 พอ',nobill:'⚪ ยังไม่ได้เลือกบิล',
   warn:'⚠️ มีแต่ใบลดหนี้',mis:'⚠️ ปิดแล้ว ยอดไม่ตรง',done:'✅ ปิดบูท ตรง'}[C.st]);
@@ -6054,13 +6087,14 @@ function btDetail(r,C){
   h+='<div class="bt-rd '+C.st+'">'+
      '<div class="bt-rl"><span>ส่งไป (ใบกำกับ '+C.B.filter(b=>b.type==="iv").length+' ใบ)</span><b>'+fmt(C.sent)+'</b></div>'+
      '<div class="bt-rl"><span>คืน (ใบลดหนี้ '+C.B.filter(b=>b.type==="cn").length+' ใบ)</span><b>−'+fmt(C.ret)+'</b></div>'+
+     (C.add?'<div class="bt-rl"><span>ปรับเพิ่ม (ใบเพิ่มหนี้ '+C.B.filter(b=>b.type==="dn").length+' ใบ)</span><b>+'+fmt(C.add)+'</b></div>':'')+
      '<div class="bt-rl"><span>ขายได้ (จากแอป · '+thDateFull(r.start)+' – '+(C.hi>"2100"?'ปัจจุบัน':thDateFull(C.hi))+')</span><b>−'+fmt(C.S.tot)+'</b></div>'+
      '<div class="bt-rl tot"><span>'+(r.closed?'ส่วนต่าง (ควรเป็น 0)':'คงเหลือในห้าง (เปิดบิลไว้แต่ยังไม่ขาย/ยังไม่คืน)')+'</span><b class="'+(C.rem<-0.5||(r.closed&&Math.abs(C.rem)>=1)?'neg':'')+'">'+(C.rem<0?'−':'')+fmt(Math.abs(C.rem))+'</b></div>'+
      (C.st==="red"?'<div class="bt-hint">ขายเกินของที่เปิดบิลไว้ ฿'+fmt(-C.rem)+' — ต้องเปิดใบกำกับเพิ่ม</div>':'')+
      (C.st==="mis"?'<div class="bt-hint">ส่วนต่างไม่เป็น 0 = คืนของไม่ครบ / ของหาย / ยอดขายลงไม่ครบ / ยังเลือกบิลไม่ครบ</div>':'')+'</div>';
   // รายเดือน (บูทระยะยาว)
   if(r.kind!=="event"){
-    const bm={}; C.B.forEach(b=>{ const ym=(b.date||"").slice(0,7); bm[ym]=(bm[ym]||0)+(b.type==="cn"?-b.amt:b.amt); });
+    const bm={}; C.B.forEach(b=>{ const ym=(b.date||"").slice(0,7); bm[ym]=(bm[ym]||0)+(b.type==="cn"?-b.amt:b.amt); });   // ใบเพิ่มหนี้ = บวก
     const yms=[...new Set(Object.keys(bm).concat(Object.keys(C.S.M)))].filter(Boolean).sort(); let cum=0;
     if(yms.length){ h+='<div class="bt-mt"><div class="bt-mr hd"><span>เดือน</span><span>เปิดบิล</span><span>ขาย</span><span>คงเหลือสะสม</span></div>';
       yms.forEach(ym=>{ cum+=(bm[ym]||0)-(C.S.M[ym]||0);
@@ -6070,8 +6104,8 @@ function btDetail(r,C){
   }
   // บิลในบูทนี้
   h+='<div class="bt-sub">บิลในบูทนี้ ('+C.B.length+')</div>'+
-    (C.B.length?C.B.map(b=>'<div class="bt-b"><span class="hist-badge '+b.type+'">'+(b.type==="cn"?"ลดหนี้":"ใบกำกับ")+'</span>'+(b.peak?'<span class="hist-badge peak">Peak</span>':'')+
-      '<b>'+(b.no||"-")+'</b><small>'+thDateFull(b.date)+(b.type==="cn"&&b.ref?' · อ้างอิง '+b.ref:'')+'</small><em>'+(b.type==="cn"?'−':'')+'฿'+fmt(b.amt)+'</em>'+
+    (C.B.length?C.B.map(b=>'<div class="bt-b"><span class="hist-badge '+b.type+'">'+(DOC_SHORT[b.type]||"ใบกำกับ")+'</span>'+(b.peak?'<span class="hist-badge peak">Peak</span>':'')+
+      '<b>'+(b.no||"-")+'</b><small>'+thDateFull(b.date)+(b.type!=="iv"&&b.ref?' · อ้างอิง '+b.ref:'')+'</small><em>'+(b.type==="cn"?'−':b.type==="dn"?'+':'')+'฿'+fmt(b.amt)+'</em>'+
       '<button data-btrm="'+r.id+'|'+b.id+'">เอาออก</button></div>').join(""):'<div class="bt-empty">ยังไม่มีบิล — กด "เลือกบิลจากประวัติ"</div>');
   // ตัวเลือกบิลจากประวัติ
   if(btPick===r.id){
@@ -6081,12 +6115,12 @@ function btDetail(r,C){
     h+='<div class="bt-pick"><div class="bt-sub">เลือกบิลจากประวัติ (บิลที่ยังไม่อยู่ในบูทไหน)</div>'+
       // ไม่ติ๊กให้ล่วงหน้า — ให้บัญชีเลือกเองทุกใบ (ใบ "แนะนำ" = ลูกค้าตรงกับสาขานี้ อยู่บนสุด)
       (list.length?list.map(d=>'<label class="bt-pi"><input type="checkbox" value="'+d.id+'">'+
-        '<span class="pi-t"><span class="hist-badge '+d.type+'">'+(d.type==="cn"?"ลดหนี้":"ใบกำกับ")+'</span>'+(d.peak?'<span class="hist-badge peak">Peak</span>':'')+
+        '<span class="pi-t"><span class="hist-badge '+d.type+'">'+(DOC_SHORT[d.type]||"ใบกำกับ")+'</span>'+(d.peak?'<span class="hist-badge peak">Peak</span>':'')+
         '<b>'+d.no+'</b>'+(sug(d)?' <i>แนะนำ</i>':'')+'</span>'+
-        '<em>'+(d.type==="cn"?'−':'')+'฿'+fmt(docGross(d))+'</em>'+
+        '<em>'+(d.type==="cn"?'−':d.type==="dn"?'+':'')+'฿'+fmt(docGross(d))+'</em>'+
         '<small>'+thDateFull(d.date)+' · '+String(d.custName||"").trim()+(d.ref?' · อ้างอิง '+d.ref:'')+
-          (data.docs.some(x=>x.id!==d.id && normNo(x.no)===normNo(d.no) && x.type!==d.type)?'<br><u>⚠️ เลขซ้ำกับใบ'+(d.type==="cn"?'กำกับ':'ลดหนี้')+' — อาจบันทึกซ้ำ</u>':'')+'</small></label>').join("")
-        :'<div class="bt-empty">ไม่มีบิลที่ยังว่าง — บันทึกใบกำกับ/ใบลดหนี้ในเอกสารห้างก่อน (ใบจาก Peak ติ๊ก "ออกใน Peak แล้ว")</div>')+
+          (data.docs.some(x=>x.id!==d.id && normNo(x.no)===normNo(d.no) && x.type!==d.type)?'<br><u>⚠️ เลขซ้ำกับ'+DOC_FULL[(data.docs.find(x=>x.id!==d.id && normNo(x.no)===normNo(d.no) && x.type!==d.type)||{}).type]+' — อาจบันทึกซ้ำ</u>':'')+'</small></label>').join("")
+        :'<div class="bt-empty">ไม่มีบิลที่ยังว่าง — บันทึกใบกำกับ/ใบลดหนี้/ใบเพิ่มหนี้ในเอกสารห้างก่อน (ใบจาก Peak ติ๊ก "ออกใน Peak แล้ว")</div>')+
       '<div class="bt-2"><button class="ghost" data-btpickx="1">ยกเลิก</button><button data-btpickok="'+r.id+'">ใส่บิลที่เลือก</button></div></div>';
   } else h+='<button class="bt-addbtn sm" data-btpick="'+r.id+'">+ เลือกบิลจากประวัติ</button>';
   // ตั้งค่าบูท
@@ -6165,7 +6199,7 @@ function renderHist(){
   if(!list.length){ box.innerHTML='<div class="empty">'+(data.docs.length?"ไม่พบเอกสารที่ค้นหา":"ยังไม่มีเอกสารที่บันทึก — กรอกแล้วกด \"บันทึกเอกสาร\"")+'</div>'; return; }
   box.innerHTML=list.map(d=>
     '<div class="hist-r"><div class="hist-i">'+
-      '<b><span class="hist-badge '+d.type+'">'+(d.type==="cn"?"ใบลดหนี้":"ใบกำกับ")+'</span>'+(d.peak?'<span class="hist-badge peak">Peak</span>':'')+(d.no||"-")+'</b>'+
+      '<b><span class="hist-badge '+d.type+'">'+(DOC_FULL[d.type]||"ใบกำกับ")+'</span>'+(d.peak?'<span class="hist-badge peak">Peak</span>':'')+(d.no||"-")+'</b>'+
       '<small>'+thDate(d.date)+' · '+(d.custName||"")+'<br>'+fmt(d.qty)+' ตัว'+(d.ref?' · อ้างอิง '+d.ref:'')+'</small></div>'+
     '<div class="hist-amt">฿'+fmt2(d.total)+'</div>'+
     '<div class="hist-acts"><button data-hopen="'+d.id+'">เปิด</button>'+
@@ -6193,7 +6227,7 @@ function loadDoc(id, doPrint){
   if(d.cust && custAll().some(c=>c.id===d.cust)) set("docCust",d.cust);
   docCustSnap = d.custInfo ? Object.assign({id:d.cust}, d.custInfo) : null;
   docLoadedName = d.custInfo ? "" : String(d.custName||"").trim();   // เอกสารเก่า (ก่อนมีการเก็บข้อมูลลูกค้า)
-  docShowCnFields(d.type==="cn");
+  docShowCnFields(isAdjMode(d.type));
   renderDocItems();
   if(doPrint) setTimeout(docPrint,200); else { window.scrollTo(0,0); toast("เปิดเอกสาร "+d.no); }
 }
@@ -6366,6 +6400,7 @@ document.getElementById("docNew").onclick=()=>{
   document.getElementById("docRefDate").value=""; document.getElementById("docRefAmt").value="";
   document.getElementById("docPeak").checked=false;
   document.getElementById("docDate").value=todayISO;
+  if(isAdjMode(docMode)) document.getElementById("docReason").value=(docMode==="dn"?DN_REASON:CN_REASON);
   saveDocDraft(); renderDocItems(); toast("เริ่มใบใหม่");
 };
 ["histQ","histType"].forEach(id=>{ const el=document.getElementById(id);
@@ -6391,7 +6426,7 @@ function thDate(iso){
 }
 // ตรวจก่อนพิมพ์ -> คืนรายการคำเตือน (ว่าง = ผ่าน)
 function docPrintCheck(){
-  const W=[], isCN=(docMode==="cn");
+  const W=[], isCN=(docMode==="cn"), isDN=(docMode==="dn");
   if(docLoadedName && docLoadedName!==String(docCust().name||"").trim())
     W.push("ลูกค้าในทะเบียนตอนนี้ไม่ตรงกับตอนออกเอกสาร (เดิม: "+docLoadedName+") — เลือกลูกค้าให้ถูกสาขาก่อนพิมพ์ ไม่งั้นที่อยู่/เลขสาขาจะผิด");
   if(!document.getElementById("docNo").value.trim()) W.push("ยังไม่ใส่เลขที่เอกสาร");
@@ -6399,6 +6434,12 @@ function docPrintCheck(){
   if(noQty.length) W.push((isCN?"ยังไม่กรอก \"ส่งไป\"":"ยังไม่กรอกจำนวน")+" "+noQty.length+" รายการ: "+noQty.map(r=>r.code||r.name).join(", "));
   const noPrice=docRows.filter(r=>num(r.qty)>0 && !(num(r.price)>0));
   if(noPrice.length) W.push("ยังไม่ใส่ราคา "+noPrice.length+" รายการ: "+noPrice.map(r=>r.code||r.name).join(", "));
+  if(isDN){
+    if(!document.getElementById("docRef").value.trim()) W.push("ยังไม่ใส่เลขที่ใบกำกับเดิม (ม.86/9 บังคับ)");
+    if(!document.getElementById("docRefDate").value) W.push("ยังไม่ใส่วันที่ใบกำกับเดิม");
+    if(!cnCalc().has) W.push("ยังไม่ใส่ยอดตามใบกำกับเดิม — ใบเพิ่มหนี้จะไม่มีมูลค่าเดิม/มูลค่าที่ถูกต้อง/ผลต่าง (ม.86/9 บังคับ)");
+    if(!document.getElementById("docReason").value.trim()) W.push("ยังไม่ใส่เหตุผลที่ออกใบเพิ่มหนี้");
+  }
   if(isCN){
     if(!document.getElementById("docRef").value.trim()) W.push("ยังไม่ใส่เลขที่ใบกำกับเดิม (ม.86/10 บังคับ)");
     if(!document.getElementById("docRefDate").value) W.push("ยังไม่ใส่วันที่ใบกำกับเดิม");
@@ -6417,15 +6458,16 @@ function docPrint(){
     alert("ใบนี้ติ๊กไว้ว่า \"ออกใน Peak แล้ว\"\n\nห้ามพิมพ์ซ้ำจากแอป ไม่งั้นจะมีใบกำกับ/ใบลดหนี้ 2 ใบเลขเดียวกัน\nให้ใช้ PDF จาก Peak แทน"); return; }
   const W=docPrintCheck();
   if(W.length && !confirm("⚠️ ตรวจพบ "+W.length+" จุด\n\n• "+W.join("\n• ")+"\n\nพิมพ์ต่อหรือไม่?")) return;
-  const t=docTotals(), c=docCust(), isCN=(docMode==="cn");
-  const title = isCN ? "ใบลดหนี้ / ใบรับคืนสินค้า" : "ใบกำกับภาษี / ใบส่งสินค้า / ใบแจ้งหนี้";
-  const titleEn= isCN ? "CREDIT NOTE / GOODS RETURN" : "TAX INVOICE/ DELIVERY ORDER / INVOICE";
+  const t=docTotals(), c=docCust(), isCN=(docMode==="cn"), isDN=(docMode==="dn"), isAdj=isCN||isDN;
+  const title = isDN ? "ใบเพิ่มหนี้" : isCN ? "ใบลดหนี้ / ใบรับคืนสินค้า" : "ใบกำกับภาษี / ใบส่งสินค้า / ใบแจ้งหนี้";
+  const titleEn= isDN ? "DEBIT NOTE" : isCN ? "CREDIT NOTE / GOODS RETURN" : "TAX INVOICE/ DELIVERY ORDER / INVOICE";
+  const unit = isDN ? "รายการ" : "ตัว";
   let rows="", n=0;
   docRows.forEach(r=>{
     const q=docQty(r); if(q<=0) return;               // ไม่พิมพ์แถวจำนวน 0 (เช่น รุ่นที่ขายหมดในใบลดหนี้)
     n++;
     rows+='<tr><td class="c">'+n+'</td><td>'+(r.code||"")+'</td><td>'+(r.name||"")+'</td>'+
-      '<td class="r">'+fmt(q)+'</td><td class="c">ตัว</td><td class="r">'+fmt2(num(r.price))+'</td>'+
+      '<td class="r">'+fmt(q)+'</td><td class="c">'+unit+'</td><td class="r">'+fmt2(num(r.price))+'</td>'+
       '<td class="r">'+fmt2(q*num(r.price))+'</td></tr>';
   });
   for(let i=n;i<18;i++) rows+='<tr class="fill"><td class="c">&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
@@ -6441,7 +6483,7 @@ function docPrint(){
       '<td class="k2">เลขที่</td><td class="v2">'+(document.getElementById("docNo").value||"")+'</td></tr>'+
       '<tr><td class="k">ที่อยู่</td><td class="v" rowspan="2">'+(c.addr||"")+'</td>'+
       '<td class="k2">วันที่</td><td class="v2">'+thDateFull(toAD(document.getElementById("docDate").value))+'</td></tr>'+
-      (isCN
+      (isAdj
         ? '<tr><td class="k"></td><td class="k2">อ้างอิงใบกำกับ</td><td class="v2">'+(document.getElementById("docRef").value||"")+'</td></tr>'+
           '<tr><td class="k">เลขประจำตัวผู้เสียภาษี</td><td class="v">'+(c.tax||"")+' &nbsp;&nbsp; <b>สาขาที่</b> '+(c.branch||"")+'</td>'+
           '<td class="k2">ลงวันที่</td><td class="v2">'+thDateFull(toAD(document.getElementById("docRefDate").value))+'</td></tr>'
@@ -6457,17 +6499,26 @@ function docPrint(){
     '<div class="iv-bot">'+
       '<div class="iv-left">'+
         '<div class="iv-plant">1.Plant: '+(c.plant||"")+'<br>2.EAN Code: <span class="ean">'+(c.ean||"")+'</span></div>'+
-        (isCN?'<div class="iv-reason">เหตุผล: '+(document.getElementById("docReason").value||"")+'</div>':'')+
-        (isCN ? '' : '<div class="iv-note">หมายเหตุ<br>'+
+        (isAdj?'<div class="iv-reason">เหตุผล: '+(document.getElementById("docReason").value||"")+'</div>':'')+
+        (isAdj ? '' : '<div class="iv-note">หมายเหตุ<br>'+
           '1. สินค้าที่ส่งมอบนี้ ยังคงเป็นกรรมสิทธิ์ของบริษัทฯ จนกว่าจะได้รับชำระเงินครบถ้วน<br>2. โปรดตรวจรับสินค้าให้เรียบร้อยก่อนลงนามรับสินค้า'+
         '</div>')+   // ใบลดหนี้ไม่พิมพ์หมายเหตุ
       '</div>'+
       '<div class="iv-right">'+
-        (isCN ? (function(){ const C=cnCalc();
+        (isDN ? (function(){ const C=cnCalc();
+          return '<div class="sr"><span>มูลค่าที่ปรับเพิ่ม<br><small>ADDITIONAL AMOUNT</small></span><b>'+fmt2(t.gross)+'</b></div>'+
+            '<div class="sr"><span>หักส่วนลด '+fmt(t.disc)+'%<br><small>DISCOUNT</small></span><b>'+fmt2(t.dAmt)+'</b></div>'+
+            '<div class="sr"><span>มูลค่าตามใบกำกับภาษีเดิม<br><small>ORIGINAL VALUE (EXCL. VAT)</small></span><b>'+(C.has?fmt2(C.origBase):"")+'</b></div>'+
+            adjPriorRows(C)+
+            '<div class="sr"><span>มูลค่าที่ถูกต้อง<br><small>CORRECT VALUE (EXCL. VAT)</small></span><b>'+(C.has?fmt2(C.correct):"")+'</b></div>'+
+            '<div class="sr hl"><span>ผลต่าง<br><small>DIFFERENCE (EXCL. VAT)</small></span><b>'+fmt2(C.diff)+'</b></div>'+
+            '<div class="sr"><span>ภาษีมูลค่าเพิ่ม 7% ของผลต่าง<br><small>VAT</small></span><b>'+fmt2(C.vatDiff)+'</b></div>'+
+            '<div class="sr tot"><span>มูลค่าที่เพิ่มขึ้นรวมภาษี<br><small>TOTAL DEBIT</small></span><b>'+fmt2(t.after)+'</b></div>'; })()
+        : isCN ? (function(){ const C=cnCalc();
           return '<div class="sr"><span>มูลค่าสินค้ารับคืน<br><small>RETURN AMOUNT</small></span><b>'+fmt2(t.gross)+'</b></div>'+
             '<div class="sr"><span>หักส่วนลด '+fmt(t.disc)+'%<br><small>DISCOUNT</small></span><b>'+fmt2(t.dAmt)+'</b></div>'+
             '<div class="sr"><span>มูลค่าตามใบกำกับภาษีเดิม<br><small>ORIGINAL VALUE (EXCL. VAT)</small></span><b>'+(C.has?fmt2(C.origBase):"")+'</b></div>'+
-            (C.prior.length?'<div class="sr"><span>หัก ใบลดหนี้ก่อนหน้า<br><small>'+C.prior.map(d=>d.no).join(", ")+'</small></span><b>'+fmt2(C.priorBase)+'</b></div>':'')+
+            adjPriorRows(C)+
             '<div class="sr"><span>มูลค่าที่ถูกต้อง<br><small>CORRECT VALUE (EXCL. VAT)</small></span><b>'+(C.has?fmt2(C.correct):"")+'</b></div>'+
             '<div class="sr hl"><span>ผลต่าง<br><small>DIFFERENCE (EXCL. VAT)</small></span><b>'+fmt2(C.diff)+'</b></div>'+
             '<div class="sr"><span>ภาษีมูลค่าเพิ่ม 7% ของผลต่าง<br><small>VAT</small></span><b>'+fmt2(C.vatDiff)+'</b></div>'+
@@ -6480,12 +6531,12 @@ function docPrint(){
           '<div class="sr tot"><span>จำนวนเงินที่ต้องชำระ<br><small>GRAND TOTAL</small></span><b>'+fmt2(t.after)+'</b></div>')+
       '</div>'+
     '</div>'+
-    '<div class="iv-qty"><span>รวมจำนวนสินค้า <b>'+fmt(t.qty)+'</b> ตัว</span><span class="bt"><b>ตัวอักษร</b> ('+bahtTextDoc(t.after)+')</span></div>'+
+    '<div class="iv-qty"><span>'+(isDN?'รวม <b>'+fmt(t.qty)+'</b> รายการ':'รวมจำนวนสินค้า <b>'+fmt(t.qty)+'</b> ตัว')+'</span><span class="bt"><b>ตัวอักษร</b> ('+bahtTextDoc(t.after)+')</span></div>'+
     '<div class="iv-sign">'+
-      '<div class="sg"><div class="ttl">'+(isCN?'ได้รับคืนสินค้าตามรายการข้างบนนี้เรียบร้อยแล้ว':'ได้รับสินค้าตามรายการข้างบนนี้ไว้เรียบร้อยแล้ว')+'</div>'+
-        '<div class="ln"></div><div class="lb">'+(isCN?'ผู้รับคืนสินค้า':'ผู้รับสินค้า')+'</div><div class="ln"></div><div class="lb">วันที่</div></div>'+
+      '<div class="sg"><div class="ttl">'+(isDN?'ได้รับเอกสารตามรายการข้างบนนี้เรียบร้อยแล้ว':isCN?'ได้รับคืนสินค้าตามรายการข้างบนนี้เรียบร้อยแล้ว':'ได้รับสินค้าตามรายการข้างบนนี้ไว้เรียบร้อยแล้ว')+'</div>'+
+        '<div class="ln"></div><div class="lb">'+(isDN?'ผู้รับเอกสาร':isCN?'ผู้รับคืนสินค้า':'ผู้รับสินค้า')+'</div><div class="ln"></div><div class="lb">วันที่</div></div>'+
       '<div class="sg"><div class="ttl">&nbsp;</div>'+
-        '<div class="ln"></div><div class="lb">'+(isCN?'ผู้ส่งคืนสินค้า':'ผู้ส่งสินค้า')+'</div><div class="ln"></div><div class="lb">วันที่</div></div>'+
+        '<div class="ln"></div><div class="lb">'+(isDN?'ผู้ส่งเอกสาร':isCN?'ผู้ส่งคืนสินค้า':'ผู้ส่งสินค้า')+'</div><div class="ln"></div><div class="lb">วันที่</div></div>'+
       '<div class="sg"><div class="ttl">ในนาม '+CO_INFO.nameTh+'</div>'+
         '<div class="ln"></div><div class="lb">ผู้มีอำนาจลงนาม</div></div>'+
     '</div>'+
