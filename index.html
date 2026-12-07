@@ -949,9 +949,9 @@
   .iv-title small{font-size:7.5pt;font-weight:400;}
   .iv-info{width:100%;border-collapse:collapse;font-size:8pt;margin-bottom:5px;}
   .iv-info td{padding:2px 4px;vertical-align:top;}
-  .iv-info .k{width:88px;color:#333;}
+  .iv-info .k{width:104px;color:#333;white-space:nowrap;}
   .iv-info .v{border-bottom:1px dotted #999;}
-  .iv-info .k2{width:52px;text-align:right;}
+  .iv-info .k2{width:84px;text-align:right;white-space:nowrap;color:#333;}
   .iv-info .v2{width:110px;border-bottom:1px dotted #999;font-weight:600;}
   .iv-tb{width:100%;border-collapse:collapse;font-size:8pt;}
   .iv-tb th,.iv-tb td{border:1px solid #000;padding:2.5px 4px;}
@@ -972,7 +972,8 @@
   .iv-right .hl{background:#f4f4f4;}
   .iv-right .tot{background:#e8f2fb;}
   .iv-right .tot b{font-size:11pt;}
-  .iv-qty{border:1px solid #000;border-top:none;padding:3px 7px;font-size:8pt;text-align:right;}
+  .iv-qty{border:1px solid #000;border-top:none;padding:3px 7px;font-size:8pt;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .iv-qty .bt{text-align:right;}
   .iv-sign{display:flex;gap:0;border:1px solid #000;border-top:none;}
   .iv-sign .sg{flex:1;padding:6px 8px 8px;border-right:1px solid #000;font-size:7pt;}
   .iv-sign .sg:last-child{border-right:none;}
@@ -6457,12 +6458,9 @@ function docPrint(){
       '<div class="iv-left">'+
         '<div class="iv-plant">1.Plant: '+(c.plant||"")+'<br>2.EAN Code: <span class="ean">'+(c.ean||"")+'</span></div>'+
         (isCN?'<div class="iv-reason">เหตุผล: '+(document.getElementById("docReason").value||"")+'</div>':'')+
-        '<div class="iv-baht"><b>ตัวอักษร.</b> ('+bahtTextDoc(t.after)+')</div>'+
-        '<div class="iv-note">หมายเหตุ<br>'+
-          (isCN
-           ? 'ใบลดหนี้ฉบับนี้ออกตามมาตรา 86/10 แห่งประมวลรัษฎากร'
-           : '1. สินค้าที่ส่งมอบนี้ ยังคงเป็นกรรมสิทธิ์ของบริษัทฯ จนกว่าจะได้รับชำระเงินครบถ้วน<br>2. โปรดตรวจรับสินค้าให้เรียบร้อยก่อนลงนามรับสินค้า')+
-        '</div>'+
+        (isCN ? '' : '<div class="iv-note">หมายเหตุ<br>'+
+          '1. สินค้าที่ส่งมอบนี้ ยังคงเป็นกรรมสิทธิ์ของบริษัทฯ จนกว่าจะได้รับชำระเงินครบถ้วน<br>2. โปรดตรวจรับสินค้าให้เรียบร้อยก่อนลงนามรับสินค้า'+
+        '</div>')+   // ใบลดหนี้ไม่พิมพ์หมายเหตุ
       '</div>'+
       '<div class="iv-right">'+
         (isCN ? (function(){ const C=cnCalc();
@@ -6482,7 +6480,7 @@ function docPrint(){
           '<div class="sr tot"><span>จำนวนเงินที่ต้องชำระ<br><small>GRAND TOTAL</small></span><b>'+fmt2(t.after)+'</b></div>')+
       '</div>'+
     '</div>'+
-    '<div class="iv-qty">รวมจำนวนสินค้า <b>'+fmt(t.qty)+'</b> ตัว</div>'+
+    '<div class="iv-qty"><span>รวมจำนวนสินค้า <b>'+fmt(t.qty)+'</b> ตัว</span><span class="bt"><b>ตัวอักษร</b> ('+bahtTextDoc(t.after)+')</span></div>'+
     '<div class="iv-sign">'+
       '<div class="sg"><div class="ttl">'+(isCN?'ได้รับคืนสินค้าตามรายการข้างบนนี้เรียบร้อยแล้ว':'ได้รับสินค้าตามรายการข้างบนนี้ไว้เรียบร้อยแล้ว')+'</div>'+
         '<div class="ln"></div><div class="lb">'+(isCN?'ผู้รับคืนสินค้า':'ผู้รับสินค้า')+'</div><div class="ln"></div><div class="lb">วันที่</div></div>'+
