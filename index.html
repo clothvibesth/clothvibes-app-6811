@@ -307,6 +307,44 @@
   .sl-b{width:26px;height:26px;border:1px solid #d5dee8;background:#fff;border-radius:8px;font-size:14px;color:var(--accent-deep);cursor:pointer;line-height:1;padding:0;}
   .sl-x{width:26px;height:26px;border:none;background:none;color:#e0a0a0;font-size:13px;cursor:pointer;padding:0;}
   /* หน้าขายเท่าไหร่ดี */
+  .pr-pick-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;flex-wrap:wrap;}
+  .pr-mini{border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer;margin-left:5px;color:var(--ink);}
+  .pr-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .pr-chip{border:1px solid #d5dee8;background:#fff;border-radius:999px;padding:6px 11px;font-family:inherit;font-size:12.5px;cursor:pointer;color:var(--ink);}
+  .pr-chip.on{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff;}
+  .rep-row.pr-4{flex-wrap:wrap;}
+  .rep-row.pr-4 .rep-field{flex:1 1 calc(25% - 9px);min-width:120px;}
+  .pr-sel-row{display:flex;align-items:flex-start;gap:8px;margin-top:9px;}
+  .pr-sel-row .pr-chips{flex:1;}
+  .pr-chip .x{margin-left:6px;opacity:.75;font-size:13px;}
+  .pr-legend{font-size:11.5px;color:var(--ink-soft);margin:-4px 0 10px;line-height:1.6;}
+  .pm-card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px;}
+  .pm-h{display:flex;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .pm-h b{flex:1;min-width:140px;font-size:14px;}
+  /* ช่อง "ลองราคา" แยกตามช่องทาง อยู่ในหัวตารางใต้ชื่อแพลตฟอร์ม */
+  .pm-h .pm-clr{border:1px solid #f0c48a;background:#fff8ec;color:#9a5a0e;border-radius:8px;font-size:11.5px;padding:4px 9px;cursor:pointer;font-family:inherit;}
+  .pm-r.head .cc input.pt{display:block;width:100%;box-sizing:border-box;margin-top:5px;border:1.5px solid #f0a947;background:#fff8ec;border-radius:8px;padding:5px 4px;font-family:"Bai Jamjuree",sans-serif;font-weight:700;font-size:13px;text-align:right;color:var(--ink);}
+  .pm-r.head .cc input.pt::placeholder{font-family:"Prompt",sans-serif;font-weight:400;font-size:10.5px;color:#c08a45;}
+  .pm-r.head .cc input.pt.on{background:#ffe2b8;border-color:#e8912a;}
+  .pm-r.head .cc input.pt::-webkit-inner-spin-button{display:none;}
+  .pm-r{display:flex;align-items:stretch;border-bottom:1px solid var(--line);}
+  .pm-r:last-child{border-bottom:none;}
+  .pm-r.head{background:#f4f8fc;font-size:10.5px;color:var(--ink-soft);}
+  .pm-r .sz{flex:0 0 76px;padding:7px 8px;font-size:12px;}
+  .pm-r .sz b{display:block;font-weight:600;}
+  .pm-r .sz input{width:54px;border:1px solid #d5dee8;border-radius:6px;padding:2px 4px;font-family:"Bai Jamjuree",sans-serif;font-size:11.5px;text-align:right;margin-top:2px;}
+  .pm-r .sz input.ch{border-color:#ffb84d;background:#fff9ef;}
+  .pm-r .cc{flex:1;min-width:0;text-align:right;padding:7px 7px;border-left:1px solid #eef2f6;font-family:"Bai Jamjuree",sans-serif;line-height:1.35;}
+  .pm-r.head .cc{font-family:inherit;line-height:1.3;}
+  .pm-r.head .cc b{display:block;font-size:11.5px;}
+  .pm-r .cc .p{display:block;font-weight:600;font-size:12.5px;color:var(--ink);}
+  .pm-r .cc .p.try{color:#b06a00;}
+  .pm-r .cc .g{display:block;font-weight:700;font-size:12.5px;white-space:nowrap;}
+  .pm-r .cc .g small{font-size:10.5px;font-weight:600;}
+  .pm-r .cc .g .lbl{font-style:normal;font-weight:400;font-size:10.5px;}
+  @media (max-width:520px){ .pm-r .cc .g .lbl{display:none;} .pm-r .cc{padding:7px 5px;} }
+  .pm-r .cc .s{display:block;font-size:10px;color:var(--ink-soft);font-weight:400;}
+  .pm-r .cc .s.up{color:#e08a00;}
   .promo-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
   .promo-row .promo-entry{flex:1;min-width:180px;margin-bottom:0;}
   .promo-entry.sp{background:linear-gradient(135deg,#ee4d2d,#ff7043);}
@@ -1243,57 +1281,29 @@
 <div id="screen-price" class="wrap" style="display:none">
   <div class="rep-head"><img id="logoPrice" class="rep-logo" alt=""><div class="rep-ttl">ขายเท่าไหร่ดี?</div></div>
 
-  <div class="rep-card">
-    <div class="rep-row">
-      <div class="rep-field"><label>เลือกรุ่นสินค้า</label><select id="prModel" autocomplete="off"></select></div>
-      <div class="rep-field"><label>ไซส์ (ทุนต่างกัน)</label><select id="prSize" autocomplete="off"></select></div>
-    </div>
-    <div class="rep-row">
-      <div class="rep-field"><label>ต้นทุน/ชิ้น (ก่อน VAT)</label><input type="number" id="prCost" inputmode="decimal" autocomplete="off"></div>
-      <div class="rep-field"><label>กำไรเป้าหมาย %</label><input type="number" id="prTarget" inputmode="decimal" value="35" autocomplete="off"></div>
-    </div>
-    <label class="pr-chk"><input type="checkbox" id="prAds" autocomplete="off"> รวมค่าโฆษณาในการคำนวณ (ออนไลน์)</label>
-    <div class="pr-note" id="prNote"></div>
-  </div>
-
+  <!-- โปรโมชั่นไว้บนสุด (ใช้บ่อย) -->
   <div class="promo-row">
     <button class="promo-entry" id="promoBtn">🎯 ตั้งราคาโปร TikTok<small>คูปองหาร — เราออก 35%</small></button>
     <button class="promo-entry sp" id="promoSpBtn">🛒 ตั้งราคาโปร Shopee<small>คูปอง Shopee ออกให้ 100%</small></button>
   </div>
 
-  <div class="try-box">
-    <div class="try-h">🧮 ลองปรับราคา</div>
-    <div class="try-in">
-      <span class="try-lbl">ถ้าตั้งราคา</span>
-      <span class="try-baht">฿</span>
-      <input type="number" id="prTry" inputmode="decimal" placeholder="0" autocomplete="off">
-      <button type="button" class="try-clr" id="prTryClr">ล้าง</button>
-    </div>
-    <div class="try-hint">พิมพ์ราคาที่คิดจะตั้ง (รวม VAT) แล้วดูกำไรทุกช่องทางทันที</div>
-    <div id="prTryOut"></div>
-  </div>
-
-  <div class="rep-sec">ราคาปัจจุบัน vs ราคาที่ควรขาย</div>
-  <div id="prTable"></div>
-
-  <div class="rep-sec">ตั้งค่าค่าธรรมเนียมแต่ละช่องทาง (%)</div>
+  <div class="rep-sec">สินค้าที่จะจำลอง</div>
   <div class="rep-card">
-    <div class="rep-row">
-      <div class="rep-field"><label>Shopee</label><input type="number" id="fee_shopee" inputmode="decimal" autocomplete="off"></div>
-      <div class="rep-field"><label>TikTok</label><input type="number" id="fee_tiktok" inputmode="decimal" autocomplete="off"></div>
-      <div class="rep-field"><label>GP บูท</label><input type="number" id="fee_booth" inputmode="decimal" autocomplete="off"></div>
+    <div class="rep-field"><label>เลือกรุ่น (เพิ่มได้หลายรุ่น)</label><select id="prAdd" autocomplete="off"></select></div>
+    <div class="pr-sel-row" id="prSelRow"><div class="pr-chips" id="prModels"></div><button type="button" class="pr-mini" id="prAllOff">ล้างทั้งหมด</button></div>
+    <div class="rep-row pr-4" style="margin-top:12px">
+      <div class="rep-field"><label>กำไรเป้าหมาย %</label><input type="number" id="prTarget" inputmode="decimal" value="35" autocomplete="off"></div>
+      <div class="rep-field"><label>VAT %</label><input type="number" id="prVat" inputmode="decimal" value="7" autocomplete="off"></div>
+      <div class="rep-field"><label>ค่าคอม Shopee %</label><input type="number" id="fee_shopee" inputmode="decimal" autocomplete="off"></div>
+      <div class="rep-field"><label>ค่าคอม TikTok %</label><input type="number" id="fee_tiktok" inputmode="decimal" autocomplete="off"></div>
     </div>
-    <div class="rep-row">
-      <div class="rep-field"><label>ค่าโฆษณา Shopee</label><input type="number" id="ads_shopee" inputmode="decimal" autocomplete="off"></div>
-      <div class="rep-field"><label>ค่าโฆษณา TikTok</label><input type="number" id="ads_tiktok" inputmode="decimal" autocomplete="off"></div>
-      <div class="rep-field"><label>ค่าใช้จ่ายหน้าร้าน</label><input type="number" id="fee_main" inputmode="decimal" autocomplete="off"></div>
-    </div>
-    <div class="pr-note">ค่าเริ่มต้นมาจากข้อมูลจริงเดือน ก.ค. 2569 · GP บูทหักจากฐานก่อน VAT (ตรงกับใบกำกับที่ส่งห้าง)</div>
-    <div class="rep-acts"><button id="prReset">คืนค่าเริ่มต้น</button></div>
+    <div class="pr-note" id="prFeeRef"></div>
+    <div class="pr-note" id="prNote"></div>
   </div>
 
-  <div class="rep-sec">เทียบทุกรุ่น (กำไร % ตามราคาปัจจุบัน)</div>
-  <div id="prAll"></div>
+  <div class="rep-sec">ผลจำลองทุกไซส์ (ราคาปัจจุบัน vs ราคาตามเป้า)</div>
+  <div class="pr-legend">ในแต่ละช่อง: <b>ราคาขาย</b> · <span class="gm-ok">กำไร ฿ (%)</span> ต่อตัว ก่อน VAT · <small>เป้า = ราคาที่ควรตั้งให้ได้กำไรตามเป้า</small> · แก้ <b>ทุน</b> หรือใส่ <b>ลองราคา</b> ใต้ชื่อแต่ละช่องทาง เพื่อจำลองได้ (ไม่กระทบราคาจริง)</div>
+  <div id="prTable"></div>
 
   <div class="rep-acts"><button id="prBack">‹ กลับหน้าแรก</button></div>
   <div class="foot">ตัวช่วยตัดสินใจตั้งราคา · ยังไม่ได้รวมค่าเช่า/ค่าไฟ/เงินเดือน (ดูกำไรสุทธิจริงที่รายงาน)</div>
@@ -5380,7 +5390,7 @@ const PR_KEYS=["fee_shopee","fee_tiktok","fee_booth","fee_main","ads_shopee","ad
 
 // ช่องทางที่จะเทียบ
 function prChannels(){
-  const c=data.prcfg, ads=document.getElementById("prAds").checked;
+  const c=data.prcfg, ads=false;   // เอาตัวเลือกรวมค่าโฆษณาออกแล้ว (ค่า ads_* ยังเก็บไว้ใน prcfg ไม่ลบ)
   return [
     {k:"main",   n:"หน้าร้าน", d:"สาขาหลัก · ไม่หัก GP", fee:num(c.fee_main), color:"#1ba672"},
     {k:"booth",  n:"บูท", d:"Central/The Mall · GP "+num(c.fee_booth)+"%", fee:num(c.fee_booth), color:"#ff1a1a"},
@@ -5389,8 +5399,10 @@ function prChannels(){
   ];
 }
 // กำไร % จากราคาขาย (รวม VAT) — คิดบนฐานก่อน VAT ตามหลักบัญชีที่ตกลง
+// VAT สำหรับการจำลอง (ช่อง VAT %) — ไม่กระทบ VAT ที่ใช้ทั้งแอป
+function prVatRate(){ const el=document.getElementById("prVat"); const v=el?num(el.value):7; return (el&&el.value!=="")?v/100:VAT; }
 function prMargin(price, cost, feePct){
-  const base=price/(1+VAT);
+  const base=price/(1+prVatRate());
   const fee=base*(feePct/100);
   const profit=base-fee-cost;
   return {base, fee, profit, pct: base>0 ? profit/base*100 : 0};
@@ -5399,7 +5411,7 @@ function prMargin(price, cost, feePct){
 function prSuggest(cost, feePct, targetPct){
   const denom=1-(feePct/100)-(targetPct/100);
   if(denom<=0.02) return null;                 // ค่าธรรมเนียม+เป้า สูงเกินไป
-  return (cost/denom)*(1+VAT);
+  return (cost/denom)*(1+prVatRate());
 }
 function prRound(p){ return Math.ceil(p/10)*10-0; }   // ปัดขึ้นหลักสิบ
 
@@ -5415,31 +5427,63 @@ function prCurrentPrice(k, vid){
   if(k==="tiktok") return sz.ptiktok ?? M.ptiktok ?? ((data.prices2.booth||{})[v.modelId] ?? M.price);
   return M.price;
 }
+// ===== จำลองหลายรุ่นพร้อมกัน · ทุกไซส์ =====
+// ค่าที่จำลอง (ทุน/ราคาลอง) เก็บในหน่วยความจำเท่านั้น — ไม่แตะราคา/ต้นทุนจริงในระบบ
+let prSel=null;            // รุ่นที่เลือก (จำไว้ใน prcfg.sel ของเครื่องนี้)
+const prTryP={}, prCostOv={};
+function prSelected(){
+  if(!prSel){ const s=(data.prcfg&&data.prcfg.sel)||[]; prSel=s.filter(id=>MODEL[id]); if(!prSel.length && CATALOG[0]) prSel=[CATALOG[0].id]; }
+  return prSel;
+}
+function prSaveSel(){ data.prcfg.sel=prSel.slice(); store.write(data); }
+// เลือกรุ่นจาก dropdown -> รุ่นที่เลือกแสดงบรรทัดถัดไป (แตะ × เพื่อเอาออก)
+function renderPrChips(){
+  const ids=prSelected(), sel=new Set(ids);
+  const left=CATALOG.filter(M=>!sel.has(M.id));
+  document.getElementById("prAdd").innerHTML='<option value="">'+(left.length?'+ เลือกรุ่นเพิ่ม…':'เลือกครบทุกรุ่นแล้ว')+'</option>'+
+    (left.length>1?'<option value="__all">＋ เลือกทุกรุ่น</option>':'')+
+    left.map(M=>'<option value="'+M.id+'">'+M.name+'</option>').join("");
+  document.getElementById("prSelRow").style.display=ids.length?"flex":"none";
+  document.getElementById("prModels").innerHTML=ids.map(id=>
+    '<button type="button" class="pr-chip on" data-prm="'+id+'" title="เอาออก">'+MODEL[id].name+'<span class="x">×</span></button>').join("");
+  document.querySelectorAll("#prModels [data-prm]").forEach(b=>b.onclick=()=>{
+    prSel=prSel.filter(x=>x!==b.dataset.prm); prSaveSel(); renderPrChips(); renderPrice(); });
+}
 function renderPrice(){
-  const vid=document.getElementById("prSize").value;
-  const cost=num(document.getElementById("prCost").value);
   const target=num(document.getElementById("prTarget").value);
-  const chs=prChannels();
-  let h='<div class="pr-tb"><div class="pr-r head"><span class="ch">ช่องทาง</span>'+
-    '<span class="c">ราคาปัจจุบัน</span><span class="c" style="flex:1.25">กำไรตอนนี้</span>'+
-    '<span class="c">ราคาตามเป้า '+fmt(target)+'%</span></div>';
-  chs.forEach(c=>{
-    const now=prCurrentPrice(c.k, vid);
-    const sug=prSuggest(cost, c.fee, target);
-    const m=prMargin(now, cost, c.fee);
-    const cls=m.pct>=target?"gm-ok":(m.pct>=target-10?"gm-warn":"gm-bad");
-    const need=sug&&now<sug-1;
-    h+='<div class="pr-r"><span class="ch"><b style="color:'+c.color+'">'+c.n+'</b><small>'+c.d+'</small></span>'+
-       '<span class="c now">฿'+fmt(now)+'</span>'+
-       '<span class="c gm '+cls+'" style="flex:1.25">฿'+fmt(m.profit)+
-         ' <small style="font-size:11.5px">('+m.pct.toFixed(1)+'%)</small>'+
-         (need?'<span class="pr-badge up">ต่ำไป</span>':'<span class="pr-badge good">ผ่าน</span>')+'</span>'+
-       '<span class="c should">'+(sug?"฿"+fmt(prRound(sug))+
-          (Math.abs(prRound(sug)-now)>=1?'<small style="display:block;font-size:10px;font-weight:400;color:'+(prRound(sug)>now?"#e08a00":"#1ba672")+'">'+
-            (prRound(sug)>now?"↑ ขึ้น ฿"+fmt(prRound(sug)-now):"↓ ลดได้ ฿"+fmt(now-prRound(sug)))+'</small>':'')
-          :'<small style="font-size:10px;font-weight:400;color:var(--minus);line-height:1.4">เป็นไปไม่ได้<br>เพดาน '+(100-c.fee).toFixed(0)+'%</small>')+'</span></div>';
+  const chs=prChannels(), ids=prSelected();
+  const box=document.getElementById("prTable");
+  if(!ids.length){ box.innerHTML='<div class="empty">เลือกรุ่นที่ต้องการจำลองด้านบน</div>'; return; }
+  let h='';
+  ids.forEach(mid=>{
+    const M=MODEL[mid], tpm=prTryP[mid]||{};
+    const anyTp=chs.some(c=>num(tpm[c.k])>0);
+    // ช่องลองราคา แยกตามช่องทาง อยู่ใต้ชื่อแพลตฟอร์มในหัวตาราง — ใช้กับทุกไซส์ของรุ่นนี้
+    h+='<div class="pm-card"><div class="pm-h"><b>'+M.name+'</b>'+
+       (anyTp?'<button type="button" class="pm-clr" data-prtryx="'+mid+'">ล้างราคาที่ลอง</button>':'')+'</div>'+
+       '<div class="pm-r head"><span class="sz">ไซส์ / ทุน</span>'+
+       chs.map(c=>{ const v=num(tpm[c.k]);
+         return '<span class="cc"><b style="color:'+c.color+'">'+c.n+'</b>'+(c.k==="main"?"ไม่หัก":"หัก "+c.fee.toFixed(1).replace(/\.0$/,"")+"%")+
+           '<input type="number" inputmode="decimal" class="pt'+(v?' on':'')+'" data-prtry="'+mid+'|'+c.k+'" value="'+(v||"")+'" placeholder="ลองราคา ฿"></span>'; }).join("")+'</div>';
+    M.sizes.forEach(z=>{
+      const ov=prCostOv[z.id], cost=(ov!==undefined&&ov!=="")?num(ov):z.cost;
+      h+='<div class="pm-r"><span class="sz"><b>'+z.size+'</b><input type="number" inputmode="decimal" data-prcost="'+z.id+'" value="'+cost+'"'+
+         ((ov!==undefined&&ov!==""&&num(ov)!==z.cost)?' class="ch" title="ทุนจริง '+fmt(z.cost)+'"':'')+'></span>';
+      chs.forEach(c=>{
+        const now=prCurrentPrice(c.k, z.id), tp=num(tpm[c.k]), price=tp||now;
+        const m=prMargin(price, cost, c.fee), sug=prSuggest(cost, c.fee, target);
+        const cls=m.pct>=target?"gm-ok":(m.pct>=target-10?"gm-warn":"gm-bad");
+        const sr=sug?prRound(sug):null;
+        h+='<span class="cc"><span class="p'+(tp?' try':'')+'">฿'+fmt(price)+'</span>'+
+           // กำไรเป็นบาทต่อตัว (ฐานก่อน VAT − ค่าคอม − ทุน) + % ในวงเล็บ
+           '<span class="g '+cls+'"><i class="lbl">กำไร </i>'+(m.profit<0?'−':'')+fmt(Math.round(Math.abs(m.profit)))+' <small>('+m.pct.toFixed(0)+'%)</small></span>'+
+           (tp&&tp!==now?'<span class="s">เดิม ฿'+fmt(now)+'</span>':'')+
+           '<span class="s'+(sr&&sr>price?' up':'')+'">'+(sr?'เป้า ฿'+fmt(sr):'เกินเพดาน')+'</span></span>';
+      });
+      h+='</div>';
+    });
+    h+='</div>';
   });
-  h+='</div>';
   // เตือนถ้าเป้าสูงเกินเพดานของบางช่องทาง
   const over=chs.filter(c=>target>=100-c.fee);
   if(over.length){
@@ -5447,36 +5491,19 @@ function renderPrice(){
        over.map(c=>c.n+' (เพดาน '+(100-c.fee).toFixed(0)+'%)').join(', ')+
        '<br><small>เพดาน = 100% − ค่าธรรมเนียม · ยิ่งตั้งเป้าใกล้เพดาน ราคายิ่งพุ่งสูงจนขายไม่ได้จริง</small></div>';
   }
-  document.getElementById("prTable").innerHTML=h;
-
-  // หมายเหตุ
-  const v=VAR[vid];
-  document.getElementById("prNote").innerHTML= v
-    ? 'สูตร: ราคา = ต้นทุน ÷ (1 − ค่าธรรมเนียม% − กำไรเป้า%) × 1.07 · <b>ราคาทุกช่องรวม VAT แล้ว</b>'
-    : '';
-  renderPrTry();
-  renderPrAll();
-}
-function renderPrTry(){
-  const vid=document.getElementById("prSize").value;
-  const cost=num(document.getElementById("prCost").value);
-  const p=num(document.getElementById("prTry").value);
-  const box=document.getElementById("prTryOut");
-  if(!p){ box.innerHTML=""; return; }
-  let h='<div class="pr-tb" style="margin-top:10px"><div class="pr-r head"><span class="ch">ช่องทาง</span>'+
-    '<span class="c">หักค่าธรรมเนียม</span><span class="c">กำไร/ชิ้น</span><span class="c">กำไร %</span></div>';
-  prChannels().forEach(c=>{
-    const m=prMargin(p, cost, c.fee);
-    const cls=m.pct>=25?"gm-ok":(m.pct>=15?"gm-warn":"gm-bad");
-    h+='<div class="pr-r"><span class="ch"><b style="color:'+c.color+'">'+c.n+'</b></span>'+
-       '<span class="c">−฿'+fmt(m.fee)+'</span>'+
-       '<span class="c now">฿'+fmt(m.profit)+'</span>'+
-       '<span class="c gm '+cls+'">'+m.pct.toFixed(1)+'%</span></div>';
-  });
-  h+='</div>';
   box.innerHTML=h;
+  box.querySelectorAll("[data-prtry]").forEach(inp=>inp.addEventListener("input",()=>{
+    const [m,k]=inp.dataset.prtry.split("|"); (prTryP[m]=prTryP[m]||{})[k]=inp.value;
+    rerenderKeep('#prTable [data-prtry="'+inp.dataset.prtry+'"]', renderPrice); }));
+  box.querySelectorAll("[data-prtryx]").forEach(b=>b.onclick=()=>{ delete prTryP[b.dataset.prtryx]; renderPrice(); });
+  box.querySelectorAll("[data-prcost]").forEach(inp=>inp.addEventListener("input",()=>{
+    prCostOv[inp.dataset.prcost]=inp.value;
+    rerenderKeep('#prTable [data-prcost="'+inp.dataset.prcost+'"]', renderPrice); }));
+  const vr=prVatRate()*100;
+  document.getElementById("prNote").innerHTML='สูตร: ราคา = ต้นทุน ÷ (1 − ค่าธรรมเนียม% − กำไรเป้า%) × '+(1+vr/100).toFixed(2).replace(/0$/,"")+' · <b>ราคาทุกช่องรวม VAT '+fmt(vr)+'% แล้ว</b>';
 }
-function renderPrAll(){
+function renderPrAll(){   // (ไม่ได้ใช้แล้ว — เอาตาราง "เทียบทุกรุ่น" ออกจากหน้า)
+  if(!document.getElementById("prAll")) return;
   const target=num(document.getElementById("prTarget").value);
   const chs=prChannels();
   let h='<div class="pr-tb"><div class="pr-all-r head"><span class="nm">รุ่น (ราคาบูท)</span>'+
@@ -5496,26 +5523,36 @@ function renderPrAll(){
   h+='</div>';
   document.getElementById("prAll").innerHTML=h;
 }
-function fillPrModels(){
-  const mSel=document.getElementById("prModel");
-  mSel.innerHTML=CATALOG.map(M=>'<option value="'+M.id+'">'+M.name+'</option>').join("");
-  fillPrSizes();
+// % ค่าธรรมเนียมจริงของเดือนล่าสุดที่นำเข้ายอด (คอมฯ+ธุรกรรม+บริการ+ค่าคำสั่งซื้อ+ค่าส่ง ÷ ยอดขายรวม VAT)
+function prLatestFee(k){
+  const br=((CHANNELS[k]||{}).groups||[])[0]?.items?.[0]; if(!br) return null;
+  const F=data.fees[br]||{}, days=data.branches[br]||{};
+  const yms=Object.keys(F).filter(ym=>{ const o=F[ym]||{}; return ((o.comm||0)+(o.txn||0)+(o.service||0)+(o.order||0)+(o.ship||0))>0; }).sort();
+  for(let i=yms.length-1;i>=0;i--){
+    const ym=yms[i], o=F[ym]; let net=0;
+    Object.keys(days).forEach(dt=>{ if(dt.slice(0,7)!==ym) return;
+      Object.keys(days[dt]).forEach(vid=>{ const q=days[dt][vid]; if(q>0 && VAR[vid]) net+=q*priceOfVar(vid,br,dt); }); });
+    if(net>0){ const fee=(o.comm||0)+(o.txn||0)+(o.service||0)+(o.order||0)+(o.ship||0);
+      return {ym, pct:Math.round(fee/net*1000)/10, est:!!o.est, br}; }
+  }
+  return null;
 }
-function fillPrSizes(){
-  const mid=document.getElementById("prModel").value, M=MODEL[mid];
-  const sSel=document.getElementById("prSize");
-  sSel.innerHTML=M.sizes.map(z=>'<option value="'+z.id+'">'+z.size+' (ทุน '+fmt(z.cost)+')</option>').join("");
-  syncPrCost();
-}
-function syncPrCost(){
-  const vid=document.getElementById("prSize").value, v=VAR[vid];
-  if(v) document.getElementById("prCost").value=v.cost;
-  renderPrice();
+function prApplyLatestFees(){
+  const TH=["","ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+  const txt=[];
+  [["shopee","fee_shopee"],["tiktok","fee_tiktok"]].forEach(([k,key])=>{
+    const r=prLatestFee(k);
+    if(r){ data.prcfg[key]=r.pct; txt.push(r.br+' '+TH[+r.ym.slice(5)]+' '+(+r.ym.slice(0,4)+543)+' = '+r.pct+'%'+(r.est?' (≈ มีส่วนประมาณ)':'')); }
+    else txt.push(((CHANNELS[k]||{}).label||k)+' = ยังไม่มีข้อมูลนำเข้า (ใช้ค่าเดิม '+num(data.prcfg[key])+'%)');
+    const el=document.getElementById(key); if(el) el.value=data.prcfg[key];
+  });
+  document.getElementById("prFeeRef").innerHTML='📌 ค่าคอมเริ่มต้นจากยอดที่ลงเดือนล่าสุด (ค่าธรรมเนียมรวม ÷ ยอดขายรวม VAT): '+txt.join(' · ')+' — แก้เพื่อจำลองได้';
 }
 function openPrice(){
   const lg=document.getElementById("logoPrice"); if(lg) lg.src=LOGO_SRC;
   PR_KEYS.forEach(k=>{ const el=document.getElementById(k); if(el) el.value=data.prcfg[k]; });
-  fillPrModels();
+  prApplyLatestFees();
+  renderPrChips(); renderPrice();
   document.getElementById("screen-home").style.display="none";
   document.getElementById("screen-price").style.display="block";
   window.scrollTo(0,0);
@@ -5525,21 +5562,19 @@ document.getElementById("prBack").onclick=()=>{
   document.getElementById("screen-price").style.display="none";
   document.getElementById("screen-home").style.display="flex"; window.scrollTo(0,0);
 };
-document.getElementById("prModel").onchange=fillPrSizes;
-document.getElementById("prSize").onchange=syncPrCost;
-["prCost","prTarget"].forEach(id=>document.getElementById(id).addEventListener("input",renderPrice));
-document.getElementById("prTry").addEventListener("input",renderPrTry);
-document.getElementById("prTryClr").onclick=()=>{ document.getElementById("prTry").value=""; renderPrTry(); };
-document.getElementById("prAds").onchange=renderPrice;
+document.getElementById("prTarget").addEventListener("input",renderPrice);
+document.getElementById("prVat").addEventListener("input",renderPrice);
+document.getElementById("prAdd").onchange=e=>{
+  const v=e.target.value; if(!v) return;
+  if(v==="__all") prSel=CATALOG.map(M=>M.id);
+  else if(!prSel.includes(v)){ prSel.push(v); prSel.sort((a,c)=>CATALOG.findIndex(x=>x.id===a)-CATALOG.findIndex(x=>x.id===c)); }
+  prSaveSel(); renderPrChips(); renderPrice();
+};
+document.getElementById("prAllOff").onclick=()=>{ prSel=[]; prSaveSel(); renderPrChips(); renderPrice(); };
 PR_KEYS.forEach(k=>{
   const el=document.getElementById(k); if(!el) return;
   el.addEventListener("input",()=>{ data.prcfg[k]=num(el.value); store.write(data); renderPrice(); });
 });
-document.getElementById("prReset").onclick=()=>{
-  data.prcfg=Object.assign({},PR_DEF); store.write(data);
-  PR_KEYS.forEach(k=>{ const el=document.getElementById(k); if(el) el.value=data.prcfg[k]; });
-  renderPrice(); toast("คืนค่าเริ่มต้นแล้ว");
-};
 
 /* ---------- ตั้งราคาโปร TikTok (จำลองแคมเปญคูปองหาร) ---------- */
 const CP_KEYS=["cpDisc","cpShare","cpFee","cpPass"];
