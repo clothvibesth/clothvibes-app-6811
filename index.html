@@ -1730,7 +1730,7 @@
       <label><input type="radio" name="aaPay" value="cash"><span>เฉพาะเงินสด</span></label>
     </div>
     <div class="aa-info" id="aaInfo"></div>
-    <button class="af-btn af-x" id="aaXlsx"><b>📊 Excel (.xlsx)</b><small>มีชีตสรุปเงินสด/KSHOP รายวัน + ไฮไลต์แถวที่ต้องแก้</small></button>
+    <button class="af-btn af-x" id="aaXlsx"><b>📊 Excel (.xlsx)</b><small>ยอดขายรายชิ้น + สรุปรายวัน · ไฮไลต์แถวที่ต้องแก้</small></button>
     <button class="af-btn af-c" id="aaCsv"><b>📄 CSV (.csv)</b><small>เฉพาะชีตยอดขาย สำหรับนำเข้าโปรแกรมบัญชี</small></button>
     <button class="af-cancel" id="aaCancel">ปิด</button>
   </div>
@@ -5166,6 +5166,9 @@ function accAppDownload(fmtType){
       ws[a].s=st; } });
     ws["!autofilter"]={ref:"A1:K"+(R.rows.length+1)};
     XLSX.utils.book_append_sheet(wb, ws, "ยอดขาย");
+    // ไฟล์ส่งบัญชีภายนอก = ชีต "ยอดขาย" + "สรุปรายวัน" (กันบัญชีงง) — ชีตรายบิลปิดไว้ เปลี่ยนเป็น true ถ้าอยากได้กลับมา
+    const ACC_BILL_SHEET=false;
+    if(ACC_BILL_SHEET){
     // ชีตรายบิล: 1 แถวต่อ 1 บิล
     const HB=["บิลที่","วันที่","เวลา","สาขา","รายการ","ชิ้น","ราคาป้ายรวม","ส่วนลด","ยอดบิล","ต้นทุน","กำไรขั้นต้น","วิธีชำระ","หมายเหตุ"];
     const ab=[HB]; let sb={q:0,l:0,p:0,c:0};
@@ -5181,9 +5184,10 @@ function accAppDownload(fmtType){
       wB[k].s=st; }
     wB["!autofilter"]={ref:"A1:M"+(ab.length-1)};
     XLSX.utils.book_append_sheet(wb, wB, "รายบิล");
+    }
     // ชีต 2: สรุปรายวัน เงินสด / KSHOP — ใช้เทียบกับเงินเข้าบัญชีธนาคารจริง
     const H2=["วันที่","สาขา","จำนวนบิล","จำนวนชิ้น","💵 เงินสด","💳 KSHOP","ยอดรวม","ต้นทุน","กำไรขั้นต้น","✔ เทียบ statement แล้ว"];
-    const a2=[["สรุปยอดรายวัน (จากยอดที่ลงในแอป) · "+lo+" ถึง "+hi+(payF!=="all"?" · ⚠️ "+PAYF_TXT[payF]:"")],["ใช้เทียบกับเงินสดที่นำฝาก / ยอด KSHOP เข้าบัญชีจริง ทุกวัน"],[],H2];
+    const a2=[["สรุปยอดรายวัน (จากยอดที่ลงในแอป) · "+lo+" ถึง "+hi],["ใช้เทียบกับเงินสดที่นำฝาก / ยอด KSHOP เข้าบัญชีจริง ทุกวัน"],[],H2];
     let tc=0,tk=0,tq=0,tb=0,tco=0;
     R.daily.forEach(d=>{ const tot=d.cash+d.kshop; a2.push([d.dt,d.br,d.bills.size,d.q,rnd(d.cash),rnd(d.kshop),rnd(tot),rnd(d.cost),rnd(tot-d.cost),""]);
       tc+=d.cash; tk+=d.kshop; tq+=d.q; tb+=d.bills.size; tco+=d.cost; });
